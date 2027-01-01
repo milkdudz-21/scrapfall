@@ -72,3 +72,15 @@ An outage stops the factory while turret cells stay online.
 
 ![Reserve](screenshots/Reserve.png)
 One firing turret leaves surplus ammunition in storage.
+
+## Wave 10
+Select Boss and change phase to view the proposed weak points and dodge diagrams. [Clean AI scale reference](excavator.png).
+
+![Drill charge](screenshots/Boss.png)
+Drill charge · Shoulder pistons become vulnerable during recovery.
+
+![Hydraulic slam](screenshots/Slam.png)
+Hydraulic slam · Front knee joints become vulnerable during recovery.
+
+![Underground breach](screenshots/Breach.png)
+Underground breach · Molten reactor becomes vulnerable during recovery.

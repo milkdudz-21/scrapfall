@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 — The Excavator
+
+Added the Wave 10 boss concept, three interactive phase references and proposed extraction reward.
+
 ## 0.5.0 — Machinery
 
 Added eight industrial equipment concepts, grid and port notes and a four-scenario ammunition simulator.

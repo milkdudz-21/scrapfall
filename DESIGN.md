@@ -171,3 +171,21 @@ Test the four silhouettes at gameplay zoom in dust and in grayscale. Record whic
 | Repair station | 2 × 2 | Face the pad toward a service lane. Swing arm only within a marked reach. |
 
 Dashboard assumptions — two-second steps, immediate pooled delivery and independent turret cells. Incoming packs can supply shots within a step. Start with 60 rounds loaded and an empty crate. Two guns exhaust reserves at 60 s. Stopping input from 10 to 30 s empties them at the 24 s sample. Repair restores supply but misses continue at one per second until demand falls. With one gun active the crate reaches capacity at 60 s. A full crate pauses production until the next available step. Test actual pack routing and travel time separately in Godot.
+
+## Wave 10 — The Excavator
+[Scale study](excavator.png) · Aim for a roughly 9 m machine beside a 2 m engineer. Start in a cleared basin beyond the northern entrance. Frame the full attack lane and at least one safe dodge route. Preserve a way to win on foot if the factory is offline. The red optic tracks the engineer. Exposed amber mechanisms are vulnerable.
+
+### Drill charge · 100–71% health
+Both drills align. A striped lane locks for 1.4 s. Dodge sideways. After the rush, aim at either amber piston for 2 s. Breaking its cover shortens the next charge.
+
+### Hydraulic slam · 70–36% health
+The legs brace. A ring expands to the impact boundary over 1.6 s. Leave the circle before impact. Strike either glowing knee during the 2.5 s recovery. A broken knee plate adds one second of stagger.
+
+### Underground breach · 35–1% health
+The drills burrow. Two dust plumes mark consecutive eruptions. Each target locks for 1.2 s. Move laterally after each lock. After the second breach, the chest shutters open for 3 s. Shoot the exposed reactor for double damage.
+
+Introduce one attack per phase, retaining earlier patterns between new attacks. Finish the active recovery before switching phases. Allow ordinary hull damage above ground. Give no damage during underground travel. Never overlap a locked target with another active attack. A striped lane, solid circle and pulsing dust rings distinguish warnings without color.
+
+Rig four legs with planted feet, independent drill spindles, retractable pistons and two sliding shutters. Detach armor once per break. A shortened charge must also shorten its warning lane. Keep the reactor covered outside recovery despite the open pose in the concept.
+
+At zero health cancel pending impacts, bank the trophy once and stop drill rotation. Fold the legs, vent steam and drop the drive spindle on reachable ground. Debris is cosmetic. Extraction unlocks the reserve-powered drill blueprint. Death before extraction loses the spindle but keeps the trophy. Test both outcomes across reloads. The drill can finish a cycle on stored power, but the belt still requires power to carry the ore.
