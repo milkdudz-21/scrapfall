@@ -38,7 +38,7 @@ func blocks(p):
  return false
 
 func validate():
- if abs(pos.x)+half.x>19 or abs(pos.z)+half.z>19: return "Outside arena"
+ if abs(pos.x)+half.x>31 or abs(pos.z)+half.z>31: return "Outside arena"
  if pos.distance_to(game.player.position)>8: return "Beyond 8 m"
  if inside(pos-game.beacon,half+Vector3.ONE*2): return "Landing zone"
  if inside(pos-game.player.position,half+Vector3.ONE*.55): return "Engineer in way"
@@ -98,9 +98,11 @@ func handle(e,key):
  if key==KEY_R: turns=(turns+1)%4
  preview()
  if selected!=null:
+  if key==KEY_U: upgrade(selected)
   if key==KEY_F and selected.hp<selected.cap and game.bench.stock.x>0:
    game.bench.stock.x-=1
    selected.hp=mini(selected.cap,selected.hp+40)
+   heat(selected,0.)
    game.mix.cue("pickup",-15.,1.2)
   elif key==KEY_X:
    game.bench.stock.x+=1
@@ -117,16 +119,16 @@ func construct():
  game.collision(body,U*.7,half*2+U*1.4)
  var model=game.place(TYPES[kind],Vector3.ZERO,turns*PI/2,1.,body)
  var cap=80 if kind==0 else 120
- units.append({"body":body,"pos":pos,"half":half,"hp":cap,"cap":cap,"kind":kind,
+ units.append({"tier":1,"fx":null,"body":body,"pos":pos,"half":half,"hp":cap,"cap":cap,"kind":kind,
   "head":model.find_child("Head",true,false),"tip":model.find_child("Tip",true,false),"delay":.25})
  game.bench.stock-=PRICES[kind]
- game.prepare_paths()
+ game.refresh_paths(pos)
  game.mix.cue("pickup",-14.,.74)
 
 func remove(u):
  units.erase(u)
  u.body.queue_free()
- game.prepare_paths()
+ game.refresh_paths(u.pos)
  game.mix.cue("blast",-16.,.86)
 
 func attack(bot,dt,p):
@@ -149,15 +151,51 @@ func attack(bot,dt,p):
   game.scatter(bot.target+U,10,false)
   game.mix.cue("blast",-14.,.92)
   if u.hp<=0:
-   game.scatter(u.pos+U,20,true)
+   var fx=preload("res://assets/destruction.gd").new()
+   game.add_child(fx)
+   fx.explode(u.body)
+   game.effects.append(fx)
    remove(u)
  return false
 
+const CAPS=[[80,120,170],[120,200,320]]
+const RANGES=[9,11,13]
+const DELAYS=[.65,.52,.42]
+const HITS=[1,2,3]
+
+func price(u):
+ return Vector3i(2*u.tier+1,u.tier if u.kind==0 else 0,0 if u.kind==0 else u.tier)
+
+func upgrade(u):
+ if u.tier>=3: return
+ var left=game.bench.stock-price(u)
+ if left.x<0 or left.y<0 or left.z<0: return
+ game.bench.stock=left
+ var cap=CAPS[u.kind][u.tier]
+ u.hp+=cap-u.cap
+ u.cap=cap
+ u.tier+=1
+ heat(u,0.)
+ game.mix.cue("pickup",-12.,1.35)
+
+func heat(u,dt):
+ if u.hp==u.cap:
+  if u.fx:
+   u.fx.queue_free()
+   u.fx=null
+  return
+ if not u.fx:
+  u.fx=preload("res://assets/heat.gd").new()
+  u.body.add_child(u.fx)
+  u.fx.position=Vector3(.19,1.64 if u.kind==0 else 1.35,.1)
+ u.fx.advance(dt,float(u.hp)/u.cap)
+
 func tick(dt):
  for u in units:
+  heat(u,dt)
   if u.kind!=0: continue
   u.delay-=dt
-  var nearest=9.
+  var nearest=RANGES[u.tier-1]
   var target=null
   for bot in game.bots:
    var d=bot.position.distance_to(u.pos)
@@ -170,14 +208,14 @@ func tick(dt):
   if target==null: continue
   u.head.look_at(target.position+U*u.head.global_position.y)
   if u.delay>0: continue
-  u.delay=.65
+  u.delay=DELAYS[u.tier-1]
   var start=u.tip.global_position
   var end=target.position+U*target.chassis.position.y
   var beam=game.part(game,(start+end)*.5,Vector3(.06,.06,start.distance_to(end)),game.ICE)
   beam.look_at(end)
   game.shots.append([beam,.1])
   game.mix.cue("shot",-17.,1.38)
-  game.damage_bot(target,1)
+  game.damage_bot(target,HITS[u.tier-1])
 
 func bars():
  for u in units:
@@ -205,8 +243,24 @@ func draw():
  var info="Ready" if reason=="" else reason
  var actions="Click   Place       R   Rotate       B / Esc   Resume"
  if selected!=null:
-  info="%s    %d / %d HP"%[TYPES[selected.kind],selected.hp,selected.cap]
+  var u=selected
+  info="%s T%d    %d / %d HP"%[TYPES[u.kind],u.tier,u.hp,u.cap]
+  game.hud.draw_rect(Rect2(24,504,740,104),dark)
+  var line="Maximum tier"
+  if u.tier<3:
+   var cost=price(u)
+   var left=game.bench.stock-cost
+   var ready=left.x>=0 and left.y>=0 and left.z>=0
+   line=("U   Upgrade" if ready else "Need materials")+"   /   %d scrap + %d %s   /   T%d   %d HP"%[cost.x,u.tier,"circuits" if u.kind==0 else "plating",u.tier+1,CAPS[u.kind][u.tier]]
+  game.label_at(Vector2(45,545),line,18,GOLD)
+  var stats="Plating held   %d"%game.bench.stock.z
+  if u.kind==0:
+   stats=""
+   for j in range(u.tier-1,mini(3,u.tier+1)):
+    stats+="T%d   %d dmg   •   %d m   •   %.2f s       "%[j+1,HITS[j],RANGES[j],DELAYS[j]]
+  game.label_at(Vector2(45,582),stats,17,GREEN)
   actions="F   Repair +40 HP (1 scrap)       X   Dismantle (+1 scrap)       B   Resume"
  game.label_at(Vector2(45,665),info,22,GREEN if selected!=null or reason=="" else GOLD)
  game.label_at(Vector2(482,665),actions,19)
+
 

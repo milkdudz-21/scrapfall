@@ -145,18 +145,18 @@ func _ready():
  var surface=ShaderMaterial.new()
  surface.shader=load("res://assets/sand.gdshader")
  sand.material_override=surface
- for i in 250:
-  var point=Vector3(randf_range(-21,21),0,randf_range(-21,21))
+ for i in 540:
+  var point=Vector3(randf_range(-32,32),0,randf_range(-32,32))
   if point.distance_to(beacon)>2.4 and point.length()>1.6:
    place("Talus",point,randf()*TAU,randf_range(0.2,1.02))
  for i in 4:
   var dir=Vector3.RIGHT.rotated(U,i*PI/2)
-  block(dir*20,Vector3(2,1,42) if i%2==0 else Vector3(42,1,2),"95402e")
-  for j in 12:
-   var p=dir*21+dir.cross(U)*(j*3.8-21)
+  block(dir*32,Vector3(2,1,66) if i%2==0 else Vector3(66,1,2),"95402e")
+  for j in 19:
+   var p=dir*33+dir.cross(U)*(j*3.8-33)
    place("Mesa",p,randf()*TAU,randf_range(1.1,1.5))
    place("Mesa",p+dir*5,randf()*TAU,2.7)
- for p in [Vector3(-5,0,1),Vector3(6,0,-4),Vector3(7,0,8),Vector3(-10,0,-9),Vector3(-8,0,10),Vector3(1,0,-12)]:
+ for p in [Vector3(-5,0,1),Vector3(6,0,-4),Vector3(7,0,8),Vector3(-10,0,-9),Vector3(-8,0,10),Vector3(1,0,-12),Vector3(-23,0,6),Vector3(20,0,15),Vector3(18,0,-19),Vector3(-22,0,-17),Vector3(-14,0,24),Vector3(8,0,23),Vector3(0,0,-24),Vector3(25,0,-3)]:
   var base=block(p,Vector3(3,1.45,2),DARK)
   base.get_child(1).hide()
   for i in [-1,1]:
@@ -178,7 +178,7 @@ func _ready():
  for i in 8:
   var a=i*PI/4
   part(self,beacon+Vector3.RIGHT.rotated(U,a)*1.29+U*0.2,Vector3(0.32,0.07,0.35),GOLD).rotation.y=a
- for p in [Vector3(3,0,0),Vector3(-6,0,-6),Vector3(10,0,4),Vector3(-4,0,8),Vector3(4,0,-9)]:
+ for p in [Vector3(3,0,0),Vector3(-20,0,-12),Vector3(22,0,6),Vector3(-9,0,21),Vector3(8,0,-22)]:
   var c=part(self,p+U*0.85,Vector3(0.44,0.86,0.44),DARK,1)
   for h in [-0.31,0,0.31]:
    part(c,U*h,Vector3(0.46,0.12,0.46),ICE,1)
@@ -214,7 +214,8 @@ func _ready():
  camera()
 
 var builder=preload("res://assets/construction.gd").new()
-var build_test=OS.get_cmdline_user_args().has("--build-test")
+var tier_test=OS.get_cmdline_user_args().has("--tier-test")
+var build_test=tier_test or OS.get_cmdline_user_args().has("--build-test")
 var paths=AStarGrid2D.new()
 var debris=[]
 var loot=[]
@@ -223,18 +224,26 @@ var arrivals=0
 var fx_rng=RandomNumberGenerator.new()
 
 func prepare_paths():
- paths.region=Rect2i(-37,-37,75,75)
+ paths.region=Rect2i(-61,-61,123,123)
  paths.cell_size=Vector2(.5,.5)
  paths.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
  paths.update()
- for x in range(-37,38):
-  for z in range(-37,38):
+ for x in range(-61,62):
+  for z in range(-61,62):
    paths.set_point_solid(Vector2i(x,z),not passable(Vector3(x*.5,0,z*.5)))
 
 
+func refresh_paths(p):
+ # Largest footprint plus clearance fits within two metres.
+ var cx=roundi(p.x*2)
+ var cz=roundi(p.z*2)
+ for x in range(maxi(cx-4,-61),mini(cx+5,62)):
+  for z in range(maxi(cz-4,-61),mini(cz+5,62)):
+   paths.set_point_solid(Vector2i(x,z),not passable(Vector3(x*.5,0,z*.5)))
+
 func passable(p):
  if builder.blocks(p): return false
- if maxf(abs(p.x),abs(p.z))>18.5: return false
+ if maxf(abs(p.x),abs(p.z))>30.5: return false
  for body in obstacles:
   var offset=p-body.position
   if abs(offset.x)<2 and abs(offset.z)<1.5: return false
@@ -255,7 +264,7 @@ func slide_bot(p,step):
 
 func next_turn(a,b):
  var start=Vector2i(roundi(a.x*2),roundi(a.z*2))
- var end=Vector2i(clampi(roundi(b.x*2),-37,37),clampi(roundi(b.z*2),-37,37))
+ var end=Vector2i(clampi(roundi(b.x*2),-61,61),clampi(roundi(b.z*2),-61,61))
  var route=paths.get_point_path(start,end,true)
  if route.size()<2: return a
  var pt=route[1]
@@ -376,9 +385,9 @@ func _input(e):
 func fire():
  mix.cue("shot",-10.5,mix.rng.randf_range(.96,1.04)*[1.,.71,1.24][bench.weapon])
  if bench.weapon==1:
-  for offset in [0.,-.14,.14,-.28,.28]: bolt(aim.rotated(U,offset),1)
+  for offset in [0.,-.14,.14,-.28,.28]: bolt(aim.rotated(U,offset),bench.damage())
  else:
-  bolt(aim,4 if bench.weapon==2 else (2 if bench.installed[0] else 1))
+  bolt(aim,bench.damage())
 
 func bolt(direction,damage):
  var start=player.position+U*0.7
@@ -422,7 +431,8 @@ func _physics_process(dt):
  mix.ambience(weather.strength,state)
  if audio_test: verify_audio(dt)
  if test: verify()
- if build_test: verify_build()
+ if tier_test: verify_tiers()
+ elif build_test: verify_build()
  if state=="Build": builder.preview()
  if craft_test: verify_crafting()
  if combat_test: verify_combat()
@@ -471,7 +481,7 @@ func _physics_process(dt):
  suit.rotation.y=atan2(-aim.x,-aim.z)
  if cool<=0 and (Input.is_mouse_button_pressed(1) or Input.get_joy_axis(0,5)>0.4):
   fire()
-  cool=bench.DELAY[bench.weapon]
+  cool=bench.interval()
  for shot in shots.duplicate():
   shot[1]-=dt
   if shot[1]<=0:
@@ -494,7 +504,7 @@ func _physics_process(dt):
  update_fx(dt,p)
  if spawn<=0 and bots.size()<12:
   spawn=2.6
-  var pos=(p+Vector3.RIGHT.rotated(U,randf()*TAU)*10).clamp(Vector3(-17,0,-17),Vector3(17,0,17))
+  var pos=(p+Vector3.RIGHT.rotated(U,randf()*TAU)*10).clamp(Vector3(-29,0,-29),Vector3(29,0,29))
   if p.distance_to(pos)>5 and passable(pos):
    arrivals+=1
    crawler(pos,arrivals%3==0)
@@ -504,7 +514,7 @@ func _physics_process(dt):
  for bot in bots:
   nearest_bot=minf(nearest_bot,bot.position.distance_to(p))
   if builder.attack(bot,dt,p) and immune<=0 and dash<=0:
-   hp=maxi(0,hp-(30 if bot.heavy else 15)+(5 if bench.installed[1] else 0))
+   hp=maxi(0,hp-(30 if bot.heavy else 15)+bench.armor())
    mix.cue("blast",-10.0,.82)
    immune=0.85
    if hp<=0:
@@ -558,13 +568,13 @@ func draw_hud():
   label_at(loc+Vector2(-22,-17),"HOME" if cells.is_empty() else str(roundi(nearest))+" m",16)
   if immune>0.62 and not wind_test: hud.draw_rect(Rect2(0,0,1280,720),Color("ff503348"))
   hud.draw_rect(Rect2(953,648,302,48),ink)
-  label_at(Vector2(970,679),bench.WEAPONS[bench.weapon]+"    /    F   SWAP",17)
+  label_at(Vector2(970,679),bench.WEAPONS[bench.weapon]+" T%d   /   F  SWAP"%bench.rank(),17)
   if pad: hud.draw_circle(cam.unproject_position(player.position+aim*3+U*0.7),8,cyan,false,2)
   return
  hud.draw_rect(Rect2(0,0,1280,720),Color("09121d55"))
  hud.draw_rect(Rect2(345,172,590,376),ink)
  hud.draw_rect(Rect2(345,172,590,5),gold)
- label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.7",18,gold)
+ label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.7.1",18,gold)
  label_at(Vector2(380,289),state.to_upper(),44)
  label_at(Vector2(382,329),"Collect five cyan cells and return to the landing ring.",19,cyan)
  label_at(Vector2(382,376),"WASD   Move       Shift   Sprint       Space   Dash",18)
@@ -1053,7 +1063,86 @@ func verify_build():
   builder.units[0].hp=1
   tap(KEY_ESCAPE)
  if frame==245:
-  check(builder.units.size()==1 and passable(a))
+  check(builder.units.size()==1 and passable(a) and not paths.is_point_solid(Vector2i(-4,-4)))
   print("BUILD ROTATE LOS FIRE DAMAGE REPAIR REFUND OK")
   finish_check()
+
+
+func verify_tiers():
+ frame+=1
+ var site=Vector3(22,0,22)
+ if frame==1:
+  state=""
+  spawn=99
+  for bot in bots: bot.queue_free()
+  bots.clear()
+  player.position=site
+  zoom=19
+  camera()
+  check(passable(site) and not passable(Vector3(31,0,0)))
+  for c in cells:
+   check(not paths.get_id_path(Vector2i(44,44),Vector2i(c.position.x*2,c.position.z*2)).is_empty())
+ if frame==9:
+  get_viewport().get_texture().get_image().save_png("user://OuterBasin.png")
+  bench.stock=Vector3i(75,32,20)
+  tap(KEY_TAB)
+  for i in 4:
+   bench.selected=i
+   while bench.tiers[i]<3:
+    var before=bench.tiers[i]
+    tap(KEY_ENTER)
+    check(bench.tiers[i]==before+1)
+    if frame<0: return
+   var held=bench.stock
+   tap(KEY_ENTER)
+   check(held==bench.stock)
+  check(bench.damage()==8 and bench.armor()==9 and bench.interval()<.45)
+  bench.selected=2
+ if frame==15:
+  get_viewport().get_texture().get_image().save_png("user://Loadout.png")
+  tap(KEY_ESCAPE)
+  zoom=7
+  tap(KEY_B)
+  builder.cursor=site+Vector3(-2,0,-2)
+  tap(KEY_ENTER)
+  tap(KEY_U)
+  check(builder.units[0].cap==120)
+ if frame==20:
+  get_viewport().get_texture().get_image().save_png("user://Retrofit.png")
+  tap(KEY_U)
+  check(builder.units[0].cap==170)
+  tap(KEY_2)
+  builder.cursor=site+Vector3(2.5,0,-1.5)
+  tap(KEY_ENTER)
+  tap(KEY_U)
+  tap(KEY_U)
+  check(builder.units[1].cap==320)
+  builder.units[1].hp=80
+  builder.units[0].hp=120
+  tap(KEY_B)
+ if frame==65:
+  check(builder.units[1].fx.light.visible and not builder.units[0].fx.light.visible)
+  get_viewport().get_texture().get_image().save_png("user://Burning.png")
+  tap(KEY_B)
+  tap(KEY_F)
+  check(not builder.units[1].fx.light.visible)
+  builder.units[1].hp=15
+  tap(KEY_B)
+  var bot=crawler(site+Vector3(3,0,0))
+  bot.defense=builder.units[1]
+  bot.target=bot.position
+  bot.origin=bot.position
+  bot.phase="strike"
+  bot.timer=.01
+  builder.units[0].delay=5
+ if frame==73:
+  check(builder.units.size()==1 and effects.size()>0)
+  get_viewport().get_texture().get_image().save_png("user://Detonation.png")
+ if frame==211:
+  check(effects.is_empty())
+  print("OUTER ARENA TIERS SMOKE FIRE REPAIR BLAST OK")
+  finish_check()
+
+
+
 

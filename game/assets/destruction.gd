@@ -73,6 +73,26 @@ func begin(bot,armor_only):
   arena.scatter(global_position+Vector3.UP*start_height,20,false)
   dust(9)
 
+func explode(body):
+ arena=get_parent()
+ position=body.position
+ random.seed=arena.fx_rng.randi()
+ burst=true
+ start_height=.95
+ lamp=OmniLight3D.new()
+ add_child(lamp)
+ lamp.position.y=1
+ lamp.light_color=Color("ff6922")
+ lamp.omni_range=6
+ flash=arena.part(self,Vector3.UP,Vector3.ONE,"ffde61")
+ flash.mesh=SphereMesh.new()
+ flash.cast_shadow=0
+ for mesh in body.find_children("*","MeshInstance3D",true,false):
+  if mesh.is_visible_in_tree() and not mesh.get_parent().is_in_group("damage_fx"): fragment(mesh,5.)
+ arena.scatter(position+Vector3.UP,26,false)
+ dust(12)
+ arena.mix.cue("blast",-9.,.68)
+
 func dust(count):
  for i in count:
   var out=Vector3.RIGHT.rotated(Vector3.UP,TAU*i/count)

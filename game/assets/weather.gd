@@ -45,7 +45,7 @@ func _ready():
  for i in 160:
   var g=patch(grit,Vector2(.075,.018))
   g.rotation.y=.25
-  g.position=Vector3(rng.randf_range(-20,20),rng.randf_range(.08,.82),rng.randf_range(-20,20))
+  g.position=Vector3(rng.randf_range(-32,32),rng.randf_range(.08,.82),rng.randf_range(-32,32))
   flecks.append(g)
 
 func puff(p,velocity,duration,width,air):
@@ -117,6 +117,6 @@ func update_sand(dt,p,delta):
   var g=flecks[i]
   g.visible=i<strength*flecks.size()
   g.position+=dt*wind*(3.+strength*5.+i%4)
-  g.position.x=wrapf(g.position.x,-20,20)
-  g.position.z=wrapf(g.position.z,-20,20)
+  g.position.x=wrapf(g.position.x,-32,32)
+  g.position.z=wrapf(g.position.z,-32,32)
 

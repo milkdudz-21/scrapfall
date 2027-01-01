@@ -1,5 +1,5 @@
-# SCRAPFALL | Windows prototype 0.7.0
-[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.7.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
+# SCRAPFALL | Windows prototype 0.7.1
+[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.7.1). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
 
 Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and fight Crawlers and Scrappers. The engineer and desert use Blender models. Cell pickups are placeholders. The tracked machines are static scenery. Factory automation, permanent progress and boss battles remain design studies.
 
@@ -12,6 +12,50 @@ Collect the five cyan cells and return to the landing ring. Each cell restores u
 | Rotate / zoom | Q and E / wheel | Bumpers / D-pad up and down |
 | Pause / restart | Esc / R | Start / Y |
 
+## Outer basin and upgrades
+
+The Scrap Desert now spans 62 Ã— 62 m. Four cells sit in the outer basin. Press B, hover a defense and press U to upgrade. Open Tab and craft the selected weapon or armor again to advance it. Tiers reset with each run.
+
+| Stat | T1 | T2 | T3 |
+|---|---:|---:|---:|
+| Wall HP | 120 | 200 | 320 |
+| Turret HP | 80 | 120 | 170 |
+| Turret damage | 1 | 2 | 3 |
+| Turret range (m) | 9 | 11 | 13 |
+| Turret delay (s) | 0.65 | 0.52 | 0.42 |
+| Rifle damage | 1 | 2 | 3 |
+| Scattergun per pellet | 1 | 2 | 3 |
+| Plasma damage | 4 | 6 | 8 |
+| Armor damage blocked per hit | 0 | 5 | 9 |
+
+Tier 3 weapons have 15% less delay. Upgrading a structure preserves missing HP. Damage produces smoke. At 35% HP or less, flames signal critical damage. Repair above that threshold to extinguish the fire. Full repairs stop smoke. Destruction throws debris without splash damage.
+
+Run `godot --path game --fixed-fps 60 --quit-after 280 -- --tier-test` for the outer arena and upgrade checks.
+
+![Upgrades](screenshots/Upgrades.png)
+
+Dashboard tour of the new build.
+
+![OuterBasin](screenshots/OuterBasin.png)
+
+The outer basin has space for a second defensive position.
+
+![Loadout](screenshots/Loadout.png)
+
+The workbench shows the maximum tier for each weapon and armor.
+
+![Retrofit](screenshots/Retrofit.png)
+
+Hover the turret footprint to compare damage, range, delay and upgrade cost.
+
+![Burning](screenshots/Burning.png)
+
+A damaged turret smokes beside a burning wall.
+
+![Detonation](screenshots/Detonation.png)
+
+A destroyed wall bursts into fragments.
+
 ## Building defenses
 
 Press B to pause combat and open the grid. Use 1 for a turret (3 scrap and 1 circuit) or 2 for a wall (2 scrap). R rotates in build mode. Click a cyan preview or press Enter within 8 m. Press B or Esc to resume. Construction requires keyboard and mouse. Restart clears structures.
@@ -22,7 +66,7 @@ Two turrets flank the engineer as a rotated wall snaps to the grid.
 
 ![Automatic fire](screenshots/TurretFire.png)
 
-Turrets have 80 HP and deal one damage every 0.65 seconds within 9 m. Walls block fire. Ammunition is temporarily unlimited.
+Tier-one turrets have 80 HP and deal one damage every 0.65 seconds within 9 m. Walls block fire. Ammunition is temporarily unlimited.
 
 ![Maintenance](screenshots/Maintain.png)
 
@@ -222,7 +266,7 @@ Press Tab or I during combat. Select a row and click the orange button, or use â
 | Plasma rifle | 5 | 3 | 1 | 4 damage up to 22 m |
 | Hull patch | 2 | 0 | 0 | Instantly restore up to 35 health |
 
-Run-only inventory resets on restart. A patch is repeatable when wounded. Weapon mods and armor are one-time purchases per run. Test with `godot --path game --fixed-fps 60 --quit-after 220 -- --craft-test`.
+Run-only inventory resets on restart. A patch is repeatable when wounded. Each purchase advances one tier until T3. Test with `godot --path game --fixed-fps 60 --quit-after 220 -- --craft-test`.
 
 ![Crafting dashboard](screenshots/Crafting.png)
 Drop sources and recipe reference.
@@ -234,7 +278,7 @@ Inventory balances before crafting.
 An unaffordable craft leaves balances unchanged.
 
 ![Installed](screenshots/Fitted.png)
-Purchased equipment cannot be charged twice.
+Fitted equipment shows its current tier.
 
 ![Scattergun](screenshots/Scatter.png)
 Close-range pellet spread.

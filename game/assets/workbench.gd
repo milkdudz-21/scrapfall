@@ -1,7 +1,7 @@
 extends RefCounted
 const ITEMS=["Scrap","Circuits","Plating"]
 const SOURCE=["Both enemies","Crawler","Scrapper"]
-const NAMES=["Pulse capacitor","Reinforced armor","Scattergun","Plasma rifle","Hull patch"]
+const NAMES=["Pulse rifle","Suit armor","Scattergun","Plasma rifle","Hull patch"]
 const INFO=["Rifle damage  1 → 2 per hit","Incoming damage  −5 per hit","5 pellets  /  8 m  /  0.60 s","4 damage  /  22 m  /  0.45 s","Restore up to 35 hull now"]
 const PRICES=[Vector3i(2,2,0),Vector3i(3,0,1),Vector3i(4,1,1),Vector3i(5,3,1),Vector3i(2,0,0)]
 const WEAPONS=["RIFLE","SCATTERGUN","PLASMA"]
@@ -59,27 +59,60 @@ func collect(amount):
  toast="+%d SCRAP     +1 %s" % [amount,"PLATING" if heavy else "CIRCUIT"]
  until=owner.elapsed+1.65
 
+var tiers=[1,1,0,0]
+const POWER=[[0,1,2,3], [0,0,5,9], [0,1,2,3], [0,4,6,8]]
+func slot():
+ return 0 if weapon==0 else weapon+1
+
+func rank():
+ return tiers[slot()]
+
+func damage():
+ return POWER[slot()][rank()]
+
+func armor():
+ return POWER[1][tiers[1]]
+
+func interval():
+ return DELAY[weapon]*(.85 if rank()==3 else 1.)
+
+func price(i):
+ if i==4 or not installed[i]: return PRICES[i]
+ if tiers[i]==3: return Vector3i.ZERO
+ return Vector3i(4,0,2) if i==1 else Vector3i(2+tiers[i]*2,tiers[i]+1,1)
+
+func details(i):
+ if i==4: return INFO[4]
+ var t=tiers[i]
+ var stat=["Damage","Damage blocked","Damage per pellet","Damage"][i]
+ var result="T%d   %s  %d"%[t,stat,POWER[i][t]]
+ if t==0: return "T1   "+INFO[i]
+ if t<3: result+="   →   T%d   %d"%[t+1,POWER[i][t+1]]
+ if i!=1 and t>=2: result+="    •    T3  −15% delay"
+ return result
+
 func reason(i):
- if installed[i]: return "INSTALLED"
+ if i!=4 and tiers[i]>=3: return "MAX TIER"
  if i==4 and owner.hp>=100: return "HULL FULL"
  for j in 3:
-  if stock[j]<PRICES[i][j]: return "NEED MATERIALS"
+  if stock[j]<price(i)[j]: return "NEED MATERIALS"
  return "CRAFT"
 
 func craft():
  var i=selected
  if reason(i)!="CRAFT":
-  note="Already fitted" if installed[i] else ("Hull is full" if reason(i)=="HULL FULL" else "Collect the missing parts")
+  note="Maximum tier" if reason(i)=="MAX TIER" else ("Hull is full" if reason(i)=="HULL FULL" else "Collect the missing parts")
   return
- stock-=PRICES[i]
+ stock-=price(i)
  if i==4:
   var heal=mini(35,100-owner.hp)
   owner.hp+=heal
   note="Hull repaired  +%d" % heal
  else:
+  tiers[i]+=1
   installed[i]=true
   equip(i-1 if i>=2 else (0 if i==0 else weapon))
-  note=NAMES[i]+" fitted"
+  note=NAMES[i]+" fitted   T"+str(tiers[i])
  owner.mix.cue("pickup",-12.,.87)
 
 func cycle_weapon():
@@ -139,20 +172,21 @@ func draw():
   panel(174,y,4,61,GOLD if selected==i else Color("3b484d"))
   text_at(193,y+27,NAMES[i],19)
   text_at(194,y+48,reason(i),13,TEAL if reason(i)=="CRAFT" else MUTED)
-  text_at(519,y+37,"0"+str(i+1),15,GOLD)
+  text_at(519,y+37,("T"+str(tiers[i]) if i<4 and tiers[i] else "—"),15,GOLD)
  var ready=reason(selected)=="CRAFT"
  text_at(617,246,NAMES[selected],26,GOLD)
- text_at(617,278,INFO[selected],18)
+ text_at(617,278,details(selected),16)
  text_at(617,325,"PART",14,MUTED)
  text_at(801,325,"SOURCE",14,MUTED)
  text_at(963,325,"HELD / COST",14,MUTED)
  for j in 3:
   var y=361+j*39
-  var cost=PRICES[selected][j]
+  var cost=price(selected)[j]
   text_at(617,y,ITEMS[j])
   text_at(801,y,SOURCE[j],16,MUTED)
-  text_at(982,y,"%d / %d" % [stock[j],cost],18,Color("ff957a") if stock[j]<cost and not installed[selected] else TEAL)
+  text_at(982,y,"%d / %d" % [stock[j],cost],18,Color("ff957a") if stock[j]<cost else TEAL)
  text_at(617,484,note if note else "HULL   %d / 100     •     %s" % [owner.hp,WEAPONS[weapon]],17,TEAL)
  panel(617,510,454,50,GOLD if ready else Color("34434a"))
  text_at(641,542,"ENTER     CRAFT & FIT" if ready and selected!=4 else ("ENTER     REPAIR" if ready else reason(selected)),18,DARK if ready else MUTED)
  text_at(175,609,"↑ ↓   Select      /      Enter   Craft      /      Tab   Return      /      1–3   Switch weapons in combat",17,MUTED)
+

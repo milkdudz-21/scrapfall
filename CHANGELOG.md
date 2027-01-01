@@ -1,5 +1,10 @@
 # Changelog
 
+## Game 0.7.1 / Dashboard 0.14.0
+
+The Scrap Desert now spans 62 × 62 m. Four cells sit in the outer basin. Press B, hover a defense and press U to upgrade. Open Tab and craft the selected weapon or armor again to advance it. Tiers reset with each run. Damage produces smoke. At 35% HP or less, flames signal critical damage. Repair above that threshold to extinguish the fire. Full repairs stop smoke. Destruction throws debris without splash damage.
+
+
 ## Game 0.7.0 / Dashboard 0.13.0
 
 Added grid construction, rotating turrets, walls, structure targeting, damage, repair and partial refunds. Added Blender sources, a Building dashboard tab and a Windows construction test.
