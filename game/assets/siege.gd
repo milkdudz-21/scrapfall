@@ -30,11 +30,11 @@ func threat(kind=-1):
  var demand=g.builder.line.demand
  var supply=g.builder.line.supply
  if kind>=0:
-  load_points=[3,1,2,3,3,1][kind]
+  load_points=[3,1,2,3,3][kind]
   if kind==2: supply+=12
   if kind in [3,4]: demand+=4
  for u in g.builder.units:
-  load_points+=[3,1,2,3,3,1][u.kind]+u.tier-1
+  load_points+=[3,1,2,3,3][u.kind]+u.tier-1
  if supply>=demand: load_points+=demand
  return mini(7,1+floori(mini(10,wave+(1 if prep>0 else 0))*.4)+floori(load_points/14.))
 

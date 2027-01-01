@@ -1,5 +1,10 @@
 # Changelog
 
+## Game 0.9.1 / Dashboard 0.16.1
+
+Removed conveyors. Added automatic 8 m ore and ammunition links, range previews and direct machine sabotage.
+
+
 ## Game 0.9.0 / Dashboard 0.16.0
 
 Added a separate Siege mode, ten waves, factory threat, ranged Sentinels, conveyor sabotage, the Excavator and spindle extraction. Press V on Deploy for Siege or Enter for five-cell Salvage. During the opening 18 seconds press B, L, B for the starter line. Press N to skip preparation. Build mode and the workbench pause the clock.

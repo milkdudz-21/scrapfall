@@ -42,10 +42,3 @@ for name in ['Generator','Drill','Factory']:
    cyl((.29*j-.43,0,1.89),(.21,.21,.42),'brass')
    cyl((.29*j-.43,0,2.14),(.18,.18,.11),'lamp')
  save(name)
-group=node('Track')
-shape((0,0,.09),(.99,1,.18),'joint')
-for j in range(5):shape((0,.2*j-.4,.2),(.86,.16,.08),'metal')
-for i in [-1,1]:
- shape((.45*i,0,.21),(.09,1,.19),'gold')
- shape((i*.13,0,.25),(.095,.42,.035),'cyan',.01,(0,0,i*.72))
-save('Belt')

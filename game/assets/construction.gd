@@ -1,7 +1,7 @@
 extends RefCounted
 const U=Vector3.UP
-const TYPES=["Turret","Wall","Generator","Drill","Factory","Belt"]
-const PRICES=[Vector3i(3,1,0),Vector3i(2,0,0),Vector3i(3,1,0),Vector3i(3,0,0),Vector3i(4,1,0),Vector3i(1,0,0)]
+const TYPES=["Turret","Wall","Generator","Drill","Factory"]
+const PRICES=[Vector3i(3,1,0),Vector3i(2,0,0),Vector3i(3,1,0),Vector3i(3,0,0),Vector3i(4,1,0)]
 const GOLD=Color("ffbb54")
 const GREEN=Color("64ffe1")
 var line=preload("res://assets/industry.gd").new()
@@ -36,7 +36,7 @@ func inside(delta,h):
 
 func blocks(p):
  for u in units:
-  if u.kind!=5 and inside(p-u.pos,u.half+Vector3.ONE*.5): return true
+  if inside(p-u.pos,u.half+Vector3.ONE*.5): return true
  return false
 
 func validate(free=false):
@@ -70,10 +70,9 @@ func preview():
  selected=null
  for u in units:
   if inside(cursor-u.pos,u.half): selected=u
- pos=cursor.round() if kind not in [1,5] else cursor.floor()+Vector3(.5,0,.5)
+ pos=cursor.round() if kind!=1 else cursor.floor()+Vector3(.5,0,.5)
  pos.y=0
  half=Vector3(1,0,1) if kind!=1 else (Vector3(.5,0,1.5) if turns%2 else Vector3(1.5,0,.5))
- if kind==5: half=Vector3(.5,0,.5)
  reason=validate()
  tint.albedo_color=Color("57ffcea0") if reason=="" else Color("ff513698")
  for i in TYPES.size():
@@ -99,7 +98,7 @@ func handle(e,key):
   game.camera()
   game.hud.queue_redraw()
   return true
- if key>=KEY_1 and key<=KEY_6: kind=key-KEY_1
+ if key>=KEY_1 and key<=KEY_5: kind=key-KEY_1
  if key==KEY_L: line.deploy()
  if key==KEY_R: turns=(turns+1)%4
  preview()
@@ -111,14 +110,9 @@ func handle(e,key):
   if key==KEY_G and selected.kind==0 and selected.rounds<60 and game.bench.stock.x>0:
    selected.rounds=mini(60,selected.rounds+12)
    game.bench.stock.x-=1
-  if key==KEY_R and selected.kind==5:
-   selected.dir=selected.dir.rotated(U,PI/2).round()
-   selected.body.get_child(0).rotate_y(PI/2)
-   if selected.cargo: line.move_item(selected)
-   line.network()
   if key==KEY_F and selected.hp<selected.cap and game.bench.stock.x>0:
    game.bench.stock.x-=1
-   if selected.kind==5: selected.enabled=true
+   if selected.kind>=3: selected.enabled=true
    selected.hp=mini(selected.cap,selected.hp+40)
    heat(selected,0.)
    game.mix.cue("pickup",-15.,1.2)
@@ -134,13 +128,13 @@ func construct(free=false):
  var body=StaticBody3D.new()
  game.add_child(body)
  body.position=pos
- if kind!=5: game.collision(body,U*.7,half*2+U*1.4)
+ game.collision(body,U*.7,half*2+U*1.4)
  var model=game.place(TYPES[kind],Vector3.ZERO,turns*PI/2,1.,body)
  var cap=CAPS[kind][0]
  units.append({"tier":1,"fx":null,"body":body,"pos":pos,"half":half,"hp":cap,"cap":cap,"kind":kind,
   "head":model.find_child("Head",true,false),"tip":model.find_child("Tip",true,false),"delay":.25})
  var u=units.back()
- line.setup(u,turns,model)
+ line.setup(u,model)
  body.set_meta("unit",u)
  u.free=free
  line.network()
@@ -161,7 +155,6 @@ func attack(bot,dt,p):
   bot.defense=null
   var nearest=4.5 if bot.heavy else 3.
   for u in units:
-   if u.kind==5 and bot.position.distance_to(u.pos)>1.5: continue
    var edge=(bot.position-u.pos).clamp(-u.half,u.half)+u.pos
    var dist=edge.distance_to(bot.position)
    if dist<nearest and game.clear_lane(bot.position,edge.move_toward(bot.position,.55)):
@@ -187,7 +180,7 @@ func harm(u,amount,at):
    game.effects.append(fx)
    remove(u)
 
-const CAPS=[[80,120,170],[120,200,320],[100,150,220],[100,150,220],[120,180,260],[40,60,80]]
+const CAPS=[[80,120,170],[120,200,320],[100,150,220],[100,150,220],[120,180,260]]
 const RANGES=[9,11,13]
 const DELAYS=[.65,.52,.42]
 const HITS=[1,2,3]
@@ -253,12 +246,12 @@ func tick(dt):
 func bars():
  for u in units:
   var info=line.status(u)
-  if info!="" and (u.kind!=5 or not u.enabled):
+  if info!="":
    var loc=game.cam.unproject_position(u.pos+U*2.65)
    var w=info.length()*8+16
    game.hud.draw_rect(Rect2(loc-Vector2(w*.5,15),Vector2(w,21)),Color("10191feb"))
    game.label_at(loc-Vector2(w*.5-7,0),info,12,GOLD if info in ["NO POWER","BLOCKED","EMPTY","OFF"] else GREEN)
-  if u.hp==u.cap and (game.state!="Build" or u.kind==5): continue
+  if u.hp==u.cap and game.state!="Build": continue
   var pt=game.cam.unproject_position(u.pos+U*2)-Vector2(33,0)
   game.hud.draw_rect(Rect2(pt-Vector2(2,2),Vector2(70,10)),Color("111921"))
   game.hud.draw_rect(Rect2(pt,Vector2(66.*u.hp/u.cap,6)),GOLD if selected==u else GREEN)
@@ -270,17 +263,12 @@ func draw():
    var a=center+axis*i
    var span=axis.cross(U)*9
    game.hud.draw_line(game.cam.unproject_position(a-span),game.cam.unproject_position(a+span),Color("bbfff535"),1,true)
- if kind==5 and selected==null:
-  var axis=Vector3.FORWARD.rotated(U,turns*PI/2)
-  var a=game.cam.unproject_position(pos+U*.32-axis*.43)
-  var b=game.cam.unproject_position(pos+U*.32+axis*.43)
-  game.hud.draw_line(a,b,Color.BLACK,3,true)
-  for signum in [-1,1]:
-   game.hud.draw_line(b,b+(a-b).normalized().rotated(signum*.58)*10,Color.BLACK,3,true)
+ if selected!=null: line.coverage(selected.pos,selected.kind)
+ else: line.coverage(pos,kind)
  bars()
  var dark=Color("0c171ef5")
- game.hud.draw_rect(Rect2(24,22,345,258),dark)
- game.hud.draw_rect(Rect2(24,22,5,258),GOLD)
+ game.hud.draw_rect(Rect2(24,22,345,228),dark)
+ game.hud.draw_rect(Rect2(24,22,5,228),GOLD)
  game.label_at(Vector2(45,51),"FIELD BUILD    /    PAUSED",19,GOLD)
  game.label_at(Vector2(45,81),"%d SCRAP      %d CIRCUITS"%[game.bench.stock.x,game.bench.stock.y],16)
  for i in TYPES.size():
@@ -289,8 +277,8 @@ func draw():
   game.label_at(Vector2(182,114+i*29),price_tag,16)
  game.hud.draw_rect(Rect2(820,22,436,105),dark)
  game.label_at(Vector2(838,51),"POWER    %d / %d MW   used / supplied"%[line.demand,line.supply],17,GREEN if line.online else GOLD)
- game.label_at(Vector2(838,81),("L   Starter line   /   "+(line.message if line.message else "free near spawn")) if line.kit else "Drill  →  belts  →  factory  →  belts  →  turret",16)
- game.label_at(Vector2(838,109),"R   Turn belt arrows     •     P   Toggle generator",15,GOLD)
+ game.label_at(Vector2(838,81),("L   Starter line   /   "+(line.message if line.message else "free near spawn")) if line.kit else "Drill   →   Factory   →   Turret     /     8 m",16)
+ game.label_at(Vector2(838,109),"Auto supply within 8 m   •   P   Generator",15,GOLD)
  for seam in line.SEAMS:
   var at=game.cam.unproject_position(seam)
   if not blocks(seam) and Rect2(28,49,1220,545).has_point(at): game.label_at(at-Vector2(20,20),"ORE",16,GREEN)
@@ -313,7 +301,7 @@ func draw():
   game.label_at(Vector2(45,545),offer,18,GOLD)
   var stats="Plating held   %d"%game.bench.stock.z
   if u.kind>=2:
-   stats=["P   Toggle    /    %d MW supplied"% (12*u.tier),"4 MW    /    %.2f s per ore"%(2./u.tier),"4 MW    /    1 ore → 6 rounds every %.2f s"%(2./u.tier),"R   Turn    /    %.1f m per second"%(1.5+.5*u.tier)][u.kind-2]+"    •    "+line.status(u)
+   stats=["P   Toggle    /    %d MW supplied"% (12*u.tier),"4 MW    /    %.2f s per ore"%(2./u.tier),"4 MW    /    1 ore → 6 rounds every %.2f s"%(2./u.tier)][u.kind-2]+"    •    "+line.status(u)
    info="%s T%d    %d / %d HP"%[TYPES[u.kind],u.tier,u.hp,u.cap]
   if u.kind==0:
    stats="G  +12 rounds (1 scrap)    "
@@ -323,6 +311,4 @@ func draw():
   actions="F   Repair (1 scrap)      X   Dismantle "+("(kit)" if u.free else "(+1 scrap)")+"      B   Resume"
  game.label_at(Vector2(45,665),info,22,GREEN if selected!=null or reason=="" else GOLD)
  game.label_at(Vector2(482,665),actions,19)
-
-
 

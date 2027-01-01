@@ -601,7 +601,7 @@ func draw_hud():
  hud.draw_rect(Rect2(0,0,1280,720),Color("09121d55"))
  hud.draw_rect(Rect2(345,172,590,376),ink)
  hud.draw_rect(Rect2(345,172,590,5),gold)
- label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.9",18,gold)
+ label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.9.1",18,gold)
  label_at(Vector2(380,289),state.to_upper(),44)
  label_at(Vector2(382,329),"Survive ten waves. Recover the spindle and return." if siege.active else "Collect five cyan cells and return to the landing ring.",18,cyan)
  label_at(Vector2(382,376),"WASD   Move       Shift   Sprint       Space   Dash",18)
@@ -1182,13 +1182,13 @@ func verify_factory():
   state=""
   tap(KEY_B)
   tap(KEY_L)
-  check(builder.units.size()==11 and line.online)
+  check(builder.units.size()==5 and line.online)
   if frame<0: return
   tap(KEY_L)
-  check(builder.units.size()==11)
+  check(builder.units.size()==5)
   for bot in bots: bot.queue_free()
   bots.clear()
-  builder.cursor=Vector3(-4,0,-10)
+  builder.cursor=Vector3(0,0,-7)
  if frame==7:
   get_viewport().get_texture().get_image().save_png("user://GridPower.png")
   tap(KEY_B)
@@ -1197,14 +1197,15 @@ func verify_factory():
   zoom=10.5
   camera()
   for i in 29: builder.tick(.1)
-  check(builder.units[6].cargo+builder.units[7].cargo==1)
+  check(builder.units[2].cargo==1)
+  builder.cursor=Vector3(-4,0,-10)
   tap(KEY_B)
   tap(KEY_P)
   check(not line.online)
   tap(KEY_B)
-  var saved=builder.units[6].progress+builder.units[7].progress
+  var saved=builder.units[2].progress
   builder.tick(10.)
-  check(saved==builder.units[6].progress+builder.units[7].progress)
+  check(saved==builder.units[2].progress)
  if frame==12:
   get_viewport().get_texture().get_image().save_png("user://PowerCut.png")
   tap(KEY_B)
@@ -1241,32 +1242,39 @@ func verify_factory():
   var before=turret.rounds
   tap(KEY_G)
   check(turret.rounds==before+12 and bench.stock.x==0)
-  builder.cursor=builder.units[5].pos
-  tap(KEY_X)
-  check(bench.stock.x==0 and builder.units.size()==10)
-  # Independently assemble a second line on the western seam.
-  player.position=Vector3(-16,0,6)
-  bench.stock=Vector3i(15,3,0)
-  builder.turns=3
-  tap(KEY_4)
-  builder.cursor=Vector3(-14,0,3)
+  # Western drill at x=-17. Check the exact range boundary and a one-metre gap.
+  player.position=Vector3(-14,0,6)
+  bench.stock=Vector3i(32,8,0)
+  tap(KEY_5)
+  builder.cursor=Vector3(-8,0,4)
   tap(KEY_ENTER)
-  check(bench.stock.x==15)
-  for row in [[4,-17,4],[3,-20,4],[5,-14,4],[1,-11,4],[6,-15.5,4.5],[6,-12.5,4.5]]:
-   builder.cursor=Vector3(row[1],0,row[2])
-   tap(KEY_1+row[0]-1)
-   tap(KEY_ENTER)
-  check(bench.stock==Vector3i.ZERO and builder.units.size()==16)
+  tap(KEY_4)
+  builder.cursor=Vector3(-17,0,4)
+  tap(KEY_ENTER)
+  tap(KEY_3)
+  builder.cursor=Vector3(-20,0,4)
+  tap(KEY_ENTER)
+  check(builder.units.size()==8 and line.online)
   if frame<0: return
-  var west=builder.units[13]
-  for i in 60: builder.tick(.1)
-  check(west.rounds==36)
-  tap(KEY_R)
-  for i in 80: builder.tick(.1)
-  check(west.rounds==36 and builder.units[12].blocked)
-  for i in 3: tap(KEY_R)
-  for i in 10: builder.tick(.1)
-  check(west.rounds>36)
+  var drill=builder.units[6]
+  for i in 30: builder.tick(.1)
+  check(drill.blocked and not builder.units[5].cargo)
+  builder.cursor=Vector3(-8,0,4)
+  tap(KEY_X)
+  tap(KEY_5)
+  builder.cursor=Vector3(-9,0,4)
+  tap(KEY_ENTER)
+  var factory=builder.units.back()
+  builder.tick(.1)
+  check(factory.cargo==1 and factory.inputs==1)
+  tap(KEY_1)
+  builder.cursor=Vector3(-12,0,7)
+  tap(KEY_ENTER)
+  for i in 22: builder.tick(.1)
+  check(builder.units.back().rounds==36)
+  builder.cursor=drill.pos
+  tap(KEY_X)
+  check(factory.inputs==0)
   if frame<0: return
   print("KIT ORE AMMO SPLIT OUTAGE FULL EMPTY RECOVERY OK")
   finish_check()
@@ -1310,7 +1318,7 @@ func verify_siege():
   siege.wave=7
   siege.spawn_in=90
   var sent=siege.spawn_enemy("Sentinel",Vector3(-3,0,-3))
-  var sab=siege.spawn_enemy("Saboteur",Vector3(-2.5,0,-7.1))
+  var sab=siege.spawn_enemy("Saboteur",Vector3(-2,0,-7.1))
   player.position=Vector3(-1,0,-4)
   zoom=10
   angle=.1
@@ -1319,16 +1327,16 @@ func verify_siege():
   get_viewport().get_texture().get_image().save_png("user://Raiders.png")
   check(bots[0].phase=="windup" and bots[1].phase=="windup")
   var sab=bots[1]
-  var tile=sab.mark
-  check(tile!=null)
+  var machine=sab.mark
+  check(machine!=null)
   if frame<0: return
-  var held=tile.cargo
+  var held=machine.cargo
   sab.advance(2.,player.position)
-  check(not tile.enabled and tile.cargo==held)
+  check(not machine.enabled and machine.cargo==held)
   tap(KEY_B)
-  builder.cursor=tile.pos
+  builder.cursor=machine.pos
   tap(KEY_F)
-  check(tile.enabled)
+  check(machine.enabled)
   tap(KEY_B)
   check(bots[0].advance(1.3,player.position))
   for b in bots: b.queue_free()
@@ -1377,5 +1385,3 @@ func verify_siege():
   if frame>0:
    print("TEN WAVES THREAT PULSE JAM BOSS SPINDLE EXTRACTION OK")
    finish_check()
-
-

@@ -3,7 +3,7 @@
 ## Direction
 A stranded engineer turns the planet’s machines into a fortress. Fight for scrap, craft parts, automate ammunition and decide when to extract. Every new machine increases the danger. The key playtest question is whether players willingly leave a functioning line to fight farther from home.
 
-Use an isometric 3D camera with proposed rotation and zoom. Combine stylized industrial silhouettes with a post-apocalyptic wasteland. Show glowing parts, moving gears and pistons, visible belt cargo, physically simulated debris, destructible machines, recoil, impact effects and dynamically lit explosions. Dynamic weather, day and night and volumetric fog must preserve readable enemy warnings. Fade occluding roofs and mark threats with shapes as well as color.
+Use an isometric 3D camera with proposed rotation and zoom. Combine stylized industrial silhouettes with a post-apocalyptic wasteland. Show glowing parts, moving gears and pistons, visible supply links, physically simulated debris, destructible machines, recoil, impact effects and dynamically lit explosions. Dynamic weather, day and night and volumetric fog must preserve readable enemy warnings. Fade occluding roofs and mark threats with shapes as well as color.
 
 Working defaults from the vote column are an expanding procedural world, pilotable mechs alongside the engineer, 45–90 minute runs and single-player first with possible 2–4 player co-op later. SCRAPFALL is a working title.
 
@@ -27,11 +27,11 @@ Show text and color together. Common white, Uncommon green, Rare blue, Epic purp
 ## Fortress
 - Gather with drills, salvage drones, collectors, excavators and enemy recycling stations.
 - Process with smelters, refiners, assemblers, ammunition factories, component manufacturers and research labs.
-- Move goods through belts, splitters, mergers, robotic arms, storage and logistics drones.
+- Press B and choose 3 generator, 4 drill or 5 ammunition factory. Place the drill on a cyan seam. A powered factory within 8 m of the drill automatically receives ore. Place turrets within 8 m of the factory for automatic ammo. Distance is measured centre to centre, including exactly 8 m. Hover a machine to see the range ring, cyan ore links and amber ammo links. Drills rotate between available factories. Each factory prioritizes the turret with the lowest reserve.
 - Supply power from basic generators, solar, wind, fuel and fusion with battery banks.
 - Defend with machine gun turrets, flamethrowers, missiles, lasers, electric fences, mines, shields, repair stations and walls.
 
-The full chain combines smelted ingots from a drill with recycled components from a collector. An assembler feeds the ammunition factory. Split its output across two turret belts.
+The full chain combines smelted ingots from a drill with recycled components from a collector. An assembler feeds the ammunition factory. Split its output across two nearby turrets.
 
 ## First playable run | proposed test
 Use a fixed Scrap Desert basin before introducing generation. Place ore west of the wreck, a narrow northern entrance and a longer eastern flank. Give the player a rifle, a manual repair tool and enough salvage to recover from a misplaced drill. Make shotgun and plasma rifle craftable.
@@ -39,12 +39,12 @@ Use a fixed Scrap Desert basin before introducing generation. Place ore west of 
 | Waves | Decision | Evidence to collect |
 |---|---|---|
 | 1–2 | Fight Scrappers and Crawlers, salvage and choose a weapon | Can players find and craft the shotgun unaided? |
-| 3–4 | Connect generator, drill and ammo factory with visible belts | Time until the first automated shot |
+| 3–4 | Connect generator, drill and ammo factory within 8 m of each other | Time until the first automated shot |
 | 5–6 | Split ammo between two machine gun turrets as Sentinels fire from range | Can players spot a starved turret? |
 | 7–9 | Saboteurs break the line while pressure rises | Can players repair it under fire or win manually? |
 | 10 | Dodge the Excavator’s marked drill charge and attack exposed joints | Can players read the warning and extract the boss part? |
 
-Prototype recipe skips intermediate machines. Test one ore every two seconds, one ore per six-round pack, one pack every two seconds. Two turrets firing two rounds each per second consume four rounds per second against three produced. With 30 rounds buffered per turret and even delivery, continuous fire drains reserves in roughly a minute. Display empty, blocked, damaged and unpowered states. Offer hand-fed ammunition and manual salvage so a broken belt never ends a run by itself.
+Prototype recipe skips intermediate machines. Test one ore every two seconds, one ore per six-round pack, one pack every two seconds. Two turrets firing two rounds each per second consume four rounds per second against three produced. With 30 rounds buffered per turret and even delivery, continuous fire drains reserves in roughly a minute. Display empty, blocked, damaged and unpowered states. Offer hand-fed ammunition and manual salvage so a jammed machine never ends a run by itself.
 
 ## Threat and enemies
 Show the projected threat change before placement. Test increases from installed machines plus active power use. Keep a wave-based minimum to prevent shutdown exploits. Telegraph the incoming lane before escalating.
@@ -74,7 +74,7 @@ Vary deposits, terrain, installations, abandoned facilities and secrets each run
 ## Death, extraction and research
 Death clears the factory, run weapons, raw materials, temporary upgrades and current world. Retain discoveries, blueprints, classes, permanent technology, cosmetics, trophies, successfully extracted components and permanent research currency.
 
-Proposed first reward — discovering a drill grants a permanent research point once. Spend it to unlock a choice between a repair kit and a spare belt bundle next run. A boss trophy records the kill immediately. Its physical component stays at risk until extracted. Test dying after the kill and verify these outcomes independently.
+Proposed first reward — discovering a drill grants a permanent research point once. Spend it to unlock a choice between a repair kit and a spare power module next run. A boss trophy records the kill immediately. Its physical component stays at risk until extracted. Test dying after the kill and verify these outcomes independently.
 
 | Branch | Research path |
 |---|---|
@@ -101,7 +101,7 @@ Campaign culminates in defeating the Architect. Roguelite runs randomize the wor
 Godot 4 Forward+ on Windows PC, Blender assets, GDScript first and C# where beneficial. GitHub for version control and Steam as the distribution target. Support keyboard, mouse and controller.
 
 - Separate profile, run and presentation. Save versioned local files with stable item IDs. Save the seed, generated changes, inventory, machinery, in-transit packs, wave and RNG state. Preserve a backup during migration. Commit extraction once per run ID.
-- Simulate belt transfers on fixed ticks with bounded buffers. Animate visible items between ports. Test that stopping power and reloading a save neither duplicates nor deletes cargo.
+- Buffer one batch per machine. Pause on outages and keep the batch.
 - Use navigation and enemy state machines for approach, telegraph, attack and recovery. Recheck paths after construction. Limit physics debris independently of damage.
 - HUD proposal — health and energy lower left, weapons lower right, threat and wave above, supply status beside the selected machine. Build overlay shows port arrows, power and predicted threat. Debrief separates lost, retained and extracted items.
 
@@ -149,25 +149,23 @@ Plants three feet and sweeps a sight line for 1.2 s. The line stops tracking for
 Rig test — Rotate the emitter independently of the planted base. Show the cell above the chassis rim.
 
 ### 04 Saboteur — Factory attack · Wave 7
-Follows a powered belt to its junction. Striped jaws clamp down and the reel spins for 2 s before disabling one belt segment. Weak point — cable reel. Hit the spinning reel to release the jaws. If the belt stops, repair the marked segment to restart delivery.
+Targets a drill or factory. Interrupt the two-second jam or repair with one scrap.
 
-Rig test — Animate tracks, jaw hinges and reel independently. Preserve cargo on a stopped belt.
+Rig test — Animate tracks, jaw hinges and reel independently. Preserve cargo on a jammed machine.
 
 ### Encounter checks
-Test the four silhouettes at gameplay zoom in dust and in grayscale. Record which attack players anticipate before seeing damage. Check that a successful interrupt clears the pending attack exactly once, even across save and load. On wave 7, keep one safe route to the stopped belt and verify that both turrets resume without duplicating ammunition. If no powered belt exists, the Saboteur seeks a working machine and idles outside the base if none remains.
+Test the four silhouettes at gameplay zoom in dust and in grayscale. Record which attack players anticipate before seeing damage. Check that a successful interrupt clears the pending attack exactly once, even across save and load. On wave 7, keep one safe route to the jammed machine and verify that both turrets resume without duplicating ammunition. Without a machine to jam, the Saboteur attacks the engineer.
 
 ## Industrial equipment
-[Machinery plate](machines.png) · Proposed grid connections for the Scrap Desert. The sheet shows forms independently of scale. Use a 1 m grid, quarter turns and matching belt ports centered 0.75 m above ground. Show direction arrows in construction view. Reject reversed connections. Route power separately from cargo.
+[Archived machinery plate](machines.png) · The current build uses automatic supply within 8 m.
 
 | Machine | Tiles | Connection and visual cue |
 |---|---|---|
-| Mining drill | 3 × 2 | Bit faces deposit. Front hopper emits ore, auger stops when blocked. |
+| Mining drill | 2 × 2 | Sends ore directly to nearby factories. |
 | Generator | 2 × 2 | Side power socket. Coil darkens on outage. |
-| Conveyor | 1 × 1 | Rear input, front output. Broken sections retain cargo and show a wrench. |
-| Splitter | 2 × 2 | One inlet and two outlets. Alternate packs and skip a full branch. |
-| Ammo press | 2 × 2 | Ore enters behind the pistons. Rectangular packs emerge in front. |
+| Ammo press | 2 × 2 | Receives ore and sends six-round packs. |
 | Storage | 1 × 1 | Rear feed and front outlet. Ten packs maximum. Show fill bars on lid. |
-| Turret | 2 × 2 each | Base accepts packs from rear. Keep the connector fixed as the upper assembly rotates. |
+| Turret | 2 × 2 | Receives nearby ammo packs. |
 | Repair station | 2 × 2 | Face the pad toward a service lane. Swing arm only within a marked reach. |
 
 Dashboard assumptions — two-second steps, immediate pooled delivery and independent turret cells. Incoming packs can supply shots within a step. Start with 60 rounds loaded and an empty crate. Two guns exhaust reserves at 60 s. Stopping input from 10 to 30 s empties them at the 24 s sample. Repair restores supply but misses continue at one per second until demand falls. With one gun active the crate reaches capacity at 60 s. A full crate pauses production until the next available step. Test actual pack routing and travel time separately in Godot.
@@ -188,7 +186,7 @@ Introduce one attack per phase, retaining earlier patterns between new attacks. 
 
 Rig four legs with planted feet, independent drill spindles, retractable pistons and two sliding shutters. Detach armor once per break. A shortened charge must also shorten its warning lane. Keep the reactor covered outside recovery despite the open pose in the concept.
 
-At zero health cancel pending impacts, bank the trophy once and stop drill rotation. Fold the legs, vent steam and drop the drive spindle on reachable ground. Debris is cosmetic. Extraction unlocks the reserve-powered drill blueprint. Death before extraction loses the spindle but keeps the trophy. Test both outcomes across reloads. The drill can finish a cycle on stored power, but the belt still requires power to carry the ore.
+At zero health cancel pending impacts, bank the trophy once and stop drill rotation. Fold the legs, vent steam and drop the drive spindle on reachable ground. Debris is cosmetic. Extraction unlocks the reserve-powered drill blueprint. Death before extraction loses the spindle but keeps the trophy. Test both outcomes across reloads. The drill can finish a cycle on stored power, but the factory still requires power to process ore.
 
 ## Field workbench · v0.6
 Collect gold drops from Crawlers (one scrap and one circuit) or Scrappers (three scrap and one plating). Each scrap still restores eight energy when picked up. The cyan mission cells cannot be spent.

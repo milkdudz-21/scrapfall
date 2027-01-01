@@ -114,13 +114,24 @@ func advance(dt,p):
    var nearest=INF
    mark=null
    for u in game.builder.units:
-    if u.kind!=5 or not u.enabled: continue
+    if u.kind not in [3,4] or not u.enabled: continue
     var d=position.distance_to(u.pos)
     if d<nearest:
      nearest=d
      mark=u
-   var goal=mark.pos if mark!=null else p
-   if position.distance_to(goal)<1.65: lock_on(goal,"CLAMP",2.,1.72)
+   var goal=p
+   if mark!=null:
+    var side=Vector3.RIGHT
+    var distance=INF
+    for axis in [Vector3.RIGHT,Vector3.LEFT,Vector3.FORWARD,Vector3.BACK]:
+     var point=mark.pos+axis*1.55
+     if game.passable(point) and point.distance_to(position)<distance:
+      distance=point.distance_to(position)
+      side=axis
+    if distance<INF: goal=mark.pos+side*1.55
+    else: mark=null
+   if mark!=null and position.distance_to(mark.pos)<2.5: lock_on(mark.pos,"JAM",2.,1.72)
+   elif mark==null and position.distance_to(goal)<1.65: lock_on(goal,"JAM",2.,1.72)
    else: follow(goal,dt,3.4)
   else:
    stage=1 if health>capacity*.7 else (2 if health>capacity*.35 else 3)
@@ -149,7 +160,7 @@ func advance(dt,p):
   face(p)
  if timer>0: return false
  if action=="PULSE": return pulse(p)
- if action=="CLAMP":
+ if action=="JAM":
   rest(1.5)
   if mark!=null and mark in game.builder.units:
    mark.enabled=false

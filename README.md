@@ -1,5 +1,5 @@
-# SCRAPFALL | Windows prototype 0.9.0
-[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.9.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
+# SCRAPFALL | Windows prototype 0.9.1
+[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.9.1). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
 
 Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and fight Crawlers and Scrappers. The engineer and desert use Blender models. Cell pickups are placeholders. The tracked machines are static scenery. Permanent progression remains planned.
 
@@ -20,7 +20,7 @@ Waves 1–9 grant 20 hull up to full, two scrap, one circuit and a 16-second bre
 
 Sidestep the striped charge, leave the slam ring and keep moving through two breach warnings. The Excavator is invulnerable underground. Any hit during recovery deals double damage. Collect the drive spindle, then return to the landing ring. The reward lasts for this run. Permanent trophies, blueprint saves and individual joint hitboxes are future work.
 
-Run `godot --path game --fixed-fps 60 --quit-after 280 -- --siege-test` to check accelerated wave transitions, special attacks, belt recovery, boss damage and extraction. This scripted test removes ordinary waves and forces boss transitions. It does not establish real-time difficulty. Rebuild the models using Blender and art/siege.py.
+Run `godot --path game --fixed-fps 60 --quit-after 280 -- --siege-test` to check accelerated wave transitions, special attacks, machine recovery, boss damage and extraction. This scripted test removes ordinary waves and forces boss transitions. It does not establish real-time difficulty. Rebuild the models using Blender and art/siege.py.
 
 ![Siege dashboard](screenshots/Siege.png)
 
@@ -32,7 +32,7 @@ The preparation clock shows the incoming direction and threat.
 
 ![Raiders](screenshots/Raiders.png)
 
-Sentinels fire from wave 5. Saboteurs clamp belts from wave 7. Shoot during windup to interrupt. Press B and hover a jammed belt, then press F with one scrap to restore it.
+Sentinels fire from wave 5. Saboteurs jam production machines from wave 7. Shoot during windup to interrupt. Press B and hover a jammed machine, then press F with one scrap to restore it.
 
 ![DrillCharge](screenshots/DrillCharge.png)
 
@@ -54,13 +54,13 @@ Deliver the spindle to finish Siege. R returns to Deploy.
 
 At spawn, press B, then L to deploy the free starter line once per run. Press B again to resume production. The kit includes two turrets. Dismantling kit parts gives no scrap.
 
-Press B and choose 3 generator, 4 drill, 5 ammunition factory or 6 conveyor. Snap the drill to a cyan ore seam. Place belts edge to edge, pointing away from the drill into the factory and away from the factory toward a turret. R turns the preview or a belt under the cursor. A final belt touching two turrets can feed both, prioritizing the lower reserve.
+Press B and choose 3 generator, 4 drill or 5 ammunition factory. Place the drill on a cyan seam. A powered factory within 8 m of the drill automatically receives ore. Place turrets within 8 m of the factory for automatic ammo. Distance is measured centre to centre, including exactly 8 m. Hover a machine to see the range ring, cyan ore links and amber ammo links. Drills rotate between available factories. Each factory prioritizes the turret with the lowest reserve.
 
-P over a generator toggles the shared grid. A tier-one generator supplies 12 MW. Drills and factories each require 4 MW. Insufficient supply freezes production and belt cargo. Turrets keep firing from reserves. G over a turret spends one scrap for up to 12 rounds.
+P over a generator toggles the shared grid. A tier-one generator supplies 12 MW. Drills and factories each require 4 MW. Insufficient supply freezes production without losing buffered ore. Turrets keep firing from reserves. G over a turret spends one scrap for up to 12 rounds.
 
-A base drill produces one ore every two seconds. A factory turns one ore into six rounds every two seconds. U upgrades generator capacity, production speed or belt speed. At T1 belts move at 2 m/s. Turrets start at 30/60. The engineer retains unlimited shots. Ore seams are fixed and inexhaustible for this prototype. Removing a loaded tile destroys its cargo.
+A base drill produces one ore every two seconds. A factory turns one ore into six rounds every two seconds. U upgrades generator capacity or production speed. Turrets start at 30/60. The engineer retains unlimited shots. Ore seams are fixed and inexhaustible for this prototype. Dismantling a factory discards its current batch.
 
-Run `godot --path game --fixed-fps 60 --quit-after 280 -- --factory-test` to exercise the kit, a manually built line, power cuts, starvation, recovery and blocked output. Blender sources are in art/industry.py and the four corresponding .blend files.
+Run `godot --path game --fixed-fps 60 --quit-after 280 -- --factory-test` to exercise the kit, a manually built line, power cuts, starvation, recovery and blocked output. Blender sources are in art/industry.py and the three corresponding .blend files.
 
 ![Automation dashboard](screenshots/Automation.png)
 
@@ -68,15 +68,15 @@ Dashboard guide to setup, production and troubleshooting.
 
 ![GridPower](screenshots/GridPower.png)
 
-Starter line drawing 8 of 12 MW in build mode.
+A selected factory shows three nearby connections. The grid supplies 12 MW against 8 MW of demand.
 
 ![Production](screenshots/Production.png)
 
-Cyan ore moves into the factory. A yellow pack carries six rounds to the guns.
+The factory receives ore automatically and delivers six rounds per pack.
 
 ![PowerCut](screenshots/PowerCut.png)
 
-Power off. Cargo waits in place until the generator restarts.
+Power off. The current batch waits until the generator restarts.
 
 ![Backpressure](screenshots/Backpressure.png)
 
@@ -136,7 +136,7 @@ Two turrets flank the engineer as a rotated wall snaps to the grid.
 
 ![Automatic fire](screenshots/TurretFire.png)
 
-Tier-one turrets have 80 HP and deal one damage every 0.65 seconds within 9 m. Walls block fire. Automated belts or manual reloads replenish ammunition.
+Tier-one turrets have 80 HP and deal one damage every 0.65 seconds within 9 m. Walls block fire. Nearby factories or manual reloads replenish ammunition.
 
 ![Maintenance](screenshots/Maintain.png)
 
@@ -230,7 +230,7 @@ Select Machinery, choose a scenario and drag the time slider or use its arrow ke
 Two turrets draw down the loaded reserve.
 
 ![Sabotage](screenshots/Sabotage.png)
-A cut belt stops ore delivery until the repair arm finishes.
+A jammed drill stops ore delivery until repaired.
 
 ![Outage](screenshots/Outage.png)
 An outage stops the factory while turret cells stay online.
