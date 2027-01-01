@@ -118,6 +118,7 @@ func handle(e,key):
    line.network()
   if key==KEY_F and selected.hp<selected.cap and game.bench.stock.x>0:
    game.bench.stock.x-=1
+   if selected.kind==5: selected.enabled=true
    selected.hp=mini(selected.cap,selected.hp+40)
    heat(selected,0.)
    game.mix.cue("pickup",-15.,1.2)
@@ -155,6 +156,7 @@ func remove(u):
  game.mix.cue("blast",-16.,.86)
 
 func attack(bot,dt,p):
+ if bot.special: return bot.advance(dt,p)
  if bot.phase=="hunt":
   bot.defense=null
   var nearest=4.5 if bot.heavy else 3.
@@ -170,9 +172,13 @@ func attack(bot,dt,p):
  if not bot.tick(dt,game,p): return false
  if bot.defense==null: return true
  var u=bot.defense
+ harm(u,30 if bot.heavy else 15,bot.target)
+ return false
+
+func harm(u,amount,at):
  if u in units:
-  u.hp-=30 if bot.heavy else 15
-  game.scatter(bot.target+U,10,false)
+  u.hp-=amount
+  game.scatter(at+U,10,false)
   game.mix.cue("blast",-14.,.92)
   if u.hp<=0:
    var fx=preload("res://assets/destruction.gd").new()
@@ -180,7 +186,6 @@ func attack(bot,dt,p):
    fx.explode(u.body)
    game.effects.append(fx)
    remove(u)
- return false
 
 const CAPS=[[80,120,170],[120,200,320],[100,150,220],[100,150,220],[120,180,260],[40,60,80]]
 const RANGES=[9,11,13]
@@ -224,6 +229,7 @@ func tick(dt):
   var nearest=RANGES[u.tier-1]
   var target=null
   for bot in game.bots:
+   if bot.special and bot.buried: continue
    var d=bot.position.distance_to(u.pos)
    if d>=nearest: continue
    var ray=PhysicsRayQueryParameters3D.create(u.pos+U,bot.position+U)
@@ -247,7 +253,7 @@ func tick(dt):
 func bars():
  for u in units:
   var info=line.status(u)
-  if info!="" and u.kind!=5:
+  if info!="" and (u.kind!=5 or not u.enabled):
    var loc=game.cam.unproject_position(u.pos+U*2.65)
    var w=info.length()*8+16
    game.hud.draw_rect(Rect2(loc-Vector2(w*.5,15),Vector2(w,21)),Color("10191feb"))
@@ -290,6 +296,9 @@ func draw():
   if not blocks(seam) and Rect2(28,49,1220,545).has_point(at): game.label_at(at-Vector2(20,20),"ORE",16,GREEN)
  game.hud.draw_rect(Rect2(24,616,1232,80),dark)
  var info="Ready" if reason=="" else reason
+ if game.siege.active:
+  game.hud.draw_rect(Rect2(820,130,436,39),dark)
+  game.label_at(Vector2(838,156),"WAVE %02d   /   THREAT   %d → %d of 7"%[mini(10,game.siege.wave+1),game.siege.threat(),game.siege.threat(kind if selected==null else -1)],16,GOLD)
  var actions="Click   Place       R   Rotate       B / Esc   Resume"
  if selected!=null:
   var u=selected

@@ -1,7 +1,7 @@
-# SCRAPFALL | Windows prototype 0.8.0
-[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.8.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
+# SCRAPFALL | Windows prototype 0.9.0
+[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.9.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
 
-Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and fight Crawlers and Scrappers. The engineer and desert use Blender models. Cell pickups are placeholders. The tracked machines are static scenery. Permanent progress and boss battles remain design studies.
+Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and fight Crawlers and Scrappers. The engineer and desert use Blender models. Cell pickups are placeholders. The tracked machines are static scenery. Permanent progression remains planned.
 
 | Action | Keyboard and mouse | Controller (untested) |
 |---|---|---|
@@ -11,6 +11,44 @@ Collect the five cyan cells and return to the landing ring. Each cell restores u
 | Sprint / dash | Shift / Space | Left stick click / B |
 | Rotate / zoom | Q and E / wheel | Bumpers / D-pad up and down |
 | Pause / restart | Esc / R | Start / Y |
+
+## Siege
+
+Press V on Deploy for Siege or Enter for five-cell Salvage. During the opening 18 seconds press B, L, B for the starter line. Press N to skip preparation. Build mode and the workbench pause the clock.
+
+Waves 1–9 grant 20 hull up to full, two scrap, one circuit and a 16-second break on clear. Threat scales with the wave, structures, upgrades and active power draw. Each wave locks its threat when it begins. Higher threat adds enemies and shortens spawn intervals. Wave 10 is a solo boss fight.
+
+Sidestep the striped charge, leave the slam ring and keep moving through two breach warnings. The Excavator is invulnerable underground. Any hit during recovery deals double damage. Collect the drive spindle, then return to the landing ring. The reward lasts for this run. Permanent trophies, blueprint saves and individual joint hitboxes are future work.
+
+Run `godot --path game --fixed-fps 60 --quit-after 280 -- --siege-test` to check accelerated wave transitions, special attacks, belt recovery, boss damage and extraction. This scripted test removes ordinary waves and forces boss transitions. It does not establish real-time difficulty. Rebuild the models using Blender and art/siege.py.
+
+![Siege dashboard](screenshots/Siege.png)
+
+Dashboard guide to encounter timing and extraction.
+
+![SiegePrep](screenshots/SiegePrep.png)
+
+The preparation clock shows the incoming direction and threat.
+
+![Raiders](screenshots/Raiders.png)
+
+Sentinels fire from wave 5. Saboteurs clamp belts from wave 7. Shoot during windup to interrupt. Press B and hover a jammed belt, then press F with one scrap to restore it.
+
+![DrillCharge](screenshots/DrillCharge.png)
+
+Drill charge locks for 1.4 seconds. Dash across the lane.
+
+![Hydraulic](screenshots/Hydraulic.png)
+
+Hydraulic slam starts at 70% health. Clear the circle in 1.6 seconds.
+
+![Burrow](screenshots/Burrow.png)
+
+At 35% health the boss can breach twice. Each eruption gives 1.2 seconds of warning.
+
+![SiegeClear](screenshots/SiegeClear.png)
+
+Deliver the spindle to finish Siege. R returns to Deploy.
 
 ## Industrial automation
 
@@ -253,7 +291,7 @@ Press Esc then ↑ / ↓ to select Master, Ambience or Effects and ← / → to 
 Audio tab with a heavy plasma single-shot preview, mixer settings and hit feedback. The stereo test includes a five-shot burst.
 
 ## Combat
-Crawlers leap after 0.45 seconds. Scrappers spread their claws and rush after 0.65 seconds. Leave the locked circle or shoot during windup to stagger and deal two damage instead of one. Any body hit works. Localized weak points, Sentinel and Saboteur are planned.
+Crawlers leap after 0.45 seconds. Scrappers spread their claws and rush after 0.65 seconds. Leave the locked circle or shoot during windup to stagger and deal two damage instead of one. Any body hit works. Localized weak points remain planned.
 
 | Enemy | Health | Damage | Scrap |
 |---|---:|---:|---:|

@@ -1,5 +1,10 @@
 # Changelog
 
+## Game 0.9.0 / Dashboard 0.16.0
+
+Added a separate Siege mode, ten waves, factory threat, ranged Sentinels, conveyor sabotage, the Excavator and spindle extraction. Press V on Deploy for Siege or Enter for five-cell Salvage. During the opening 18 seconds press B, L, B for the starter line. Press N to skip preparation. Build mode and the workbench pause the clock.
+
+
 ## Game 0.8.0 / Dashboard 0.15.0
 
 Added five ore seams, powered production, visible ore and ammunition, tiered machines, directional conveyor routing, manual reloading and finite turret reserves. At spawn, press B, then L to deploy the free starter line once per run. Press B again to resume production. The kit includes two turrets. Dismantling kit parts gives no scrap.

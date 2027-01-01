@@ -215,8 +215,10 @@ func _ready():
 
 var builder=preload("res://assets/construction.gd").new()
 var tier_test=OS.get_cmdline_user_args().has("--tier-test")
+var siege=preload("res://assets/siege.gd").new()
+var siege_test=OS.get_cmdline_user_args().has("--siege-test")
 var factory_test=OS.get_cmdline_user_args().has("--factory-test")
-var build_test=factory_test or tier_test or OS.get_cmdline_user_args().has("--build-test")
+var build_test=siege_test or factory_test or tier_test or OS.get_cmdline_user_args().has("--build-test")
 var paths=AStarGrid2D.new()
 var debris=[]
 var loot=[]
@@ -354,6 +356,12 @@ func _input(e):
  if not e.is_pressed(): return
  var key=e.keycode if e is InputEventKey else 0
  var btn=e.button_index if e is InputEventJoypadButton else -1
+ if state=="Deploy" and key==KEY_V:
+  siege.start(self)
+  return
+ if siege.active and state=="" and key==KEY_N and siege.prep>0:
+  siege.begin_wave()
+  return
  if builder.handle(e,key): return
  if bench.handle(e,key,btn):
   hud.queue_redraw()
@@ -399,6 +407,7 @@ func bolt(direction,damage):
  if hit: end=hit.position
  var victim=null
  for b in bots:
+  if b.special and b.buried: continue
   var v=b.position+U*.7-start
   var along=v.dot(direction)
   if (along>0 or v.length()<.55) and along<start.distance_to(end) and (v-direction*along).length()<(1.04 if b.heavy else .86):
@@ -420,7 +429,14 @@ func damage_bot(victim,damage):
  scatter(end,8,false)
  if victim.hit(damage):
   salvage(victim.position,3 if victim.heavy else 1)
-  wreckage(victim,false)
+  if victim.special:
+   if victim.heavy: siege.drop_part(victim.position)
+   var fx=preload("res://assets/destruction.gd").new()
+   add_child(fx)
+   fx.explode(victim)
+   effects.append(fx)
+   victim.queue_free()
+  else: wreckage(victim,false)
   bots.erase(victim)
 
   kills+=1
@@ -432,7 +448,8 @@ func _physics_process(dt):
  mix.ambience(weather.strength,state)
  if audio_test: verify_audio(dt)
  if test: verify()
- if factory_test: verify_factory()
+ if siege_test: verify_siege()
+ elif factory_test: verify_factory()
  elif tier_test: verify_tiers()
  elif build_test: verify_build()
  if state=="Build": builder.preview()
@@ -497,14 +514,19 @@ func _physics_process(dt):
    cells.erase(cell)
    cell.queue_free()
    hp=min(hp+10,100)
- if cells.is_empty() and p.distance_to(beacon)<1.9:
+ if not siege.active and cells.is_empty() and p.distance_to(beacon)<1.9:
   state="Extracted"
   mix.cue("pickup",-9.0,.8)
   get_tree().create_timer(.34).timeout.connect(win_cue)
   hud.queue_redraw()
   return
  update_fx(dt,p)
- if spawn<=0 and bots.size()<12:
+ if siege.active:
+  siege.step(dt)
+  if state!="":
+   hud.queue_redraw()
+   return
+ elif spawn<=0 and bots.size()<12:
   spawn=2.6
   var pos=(p+Vector3.RIGHT.rotated(U,randf()*TAU)*10).clamp(Vector3(-29,0,-29),Vector3(29,0,29))
   if p.distance_to(pos)>5 and passable(pos):
@@ -516,7 +538,7 @@ func _physics_process(dt):
  for bot in bots:
   nearest_bot=minf(nearest_bot,bot.position.distance_to(p))
   if builder.attack(bot,dt,p) and immune<=0 and dash<=0:
-   hp=maxi(0,hp-(30 if bot.heavy else 15)+bench.armor())
+   hp=maxi(0,hp-(38 if bot.special and bot.heavy else (30 if bot.heavy else 15))+bench.armor())
    mix.cue("blast",-10.0,.82)
    immune=0.85
    if hp<=0:
@@ -541,8 +563,10 @@ func draw_hud():
  var gold=Color("ffb044")
  hud.draw_rect(Rect2(24,22,296,80),ink)
  hud.draw_rect(Rect2(24,22,5,80),gold)
- label_at(Vector2(44,53),"SCRAP DESERT    /    01",19,gold)
- label_at(Vector2(44,83),"SALVAGE    %d / 5     •     %d KILLS" % [5-cells.size(),kills],16)
+ if siege.active: siege.draw()
+ else:
+  label_at(Vector2(44,53),"SCRAP DESERT    /    01",19,gold)
+  label_at(Vector2(44,83),"SALVAGE    %d / 5     •     %d KILLS" % [5-cells.size(),kills],16)
  hud.draw_rect(Rect2(24,616,280,80),ink)
  for i in 2:
   var y=640+i*31
@@ -555,19 +579,20 @@ func draw_hud():
   for bot in bots: bot.indicators(hud,cam)
   hud.draw_rect(Rect2(24,104,296,44),ink)
   label_at(Vector2(40,132),"Tab Gear   B Build   /   %d scrap" % bench.stock.x,16,gold)
-  if elapsed<bench.until:
+  if elapsed<bench.until and not (siege.active and siege.wave==10):
    hud.draw_rect(Rect2(442,34,396,46),ink)
    label_at(Vector2(466,64),bench.toast,18,cyan)
-  var focus=beacon
-  var nearest=1000
-  for c in cells:
-   if c.position.distance_to(player.position)<nearest:
-    nearest=c.position.distance_to(player.position)
-    focus=c.position
-  var loc=cam.unproject_position(focus+U).clamp(Vector2(55,169),Vector2(1225,590))
-  hud.draw_circle(loc,10,Color.BLACK)
-  hud.draw_circle(loc,7,cyan,false,3)
-  label_at(loc+Vector2(-22,-17),"HOME" if cells.is_empty() else str(roundi(nearest))+" m",16)
+  if not siege.active:
+   var focus=beacon
+   var nearest=1000
+   for c in cells:
+    if c.position.distance_to(player.position)<nearest:
+     nearest=c.position.distance_to(player.position)
+     focus=c.position
+   var loc=cam.unproject_position(focus+U).clamp(Vector2(55,169),Vector2(1225,590))
+   hud.draw_circle(loc,10,Color.BLACK)
+   hud.draw_circle(loc,7,cyan,false,3)
+   label_at(loc+Vector2(-22,-17),"HOME" if cells.is_empty() else str(roundi(nearest))+" m",16)
   if immune>0.62 and not wind_test: hud.draw_rect(Rect2(0,0,1280,720),Color("ff503348"))
   hud.draw_rect(Rect2(953,648,302,48),ink)
   label_at(Vector2(970,679),bench.WEAPONS[bench.weapon]+" T%d   /   F  SWAP"%bench.rank(),17)
@@ -576,13 +601,13 @@ func draw_hud():
  hud.draw_rect(Rect2(0,0,1280,720),Color("09121d55"))
  hud.draw_rect(Rect2(345,172,590,376),ink)
  hud.draw_rect(Rect2(345,172,590,5),gold)
- label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.8",18,gold)
+ label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.9",18,gold)
  label_at(Vector2(380,289),state.to_upper(),44)
- label_at(Vector2(382,329),"Collect five cyan cells and return to the landing ring.",19,cyan)
+ label_at(Vector2(382,329),"Survive ten waves. Recover the spindle and return." if siege.active else "Collect five cyan cells and return to the landing ring.",18,cyan)
  label_at(Vector2(382,376),"WASD   Move       Shift   Sprint       Space   Dash",18)
  label_at(Vector2(382,410),"Mouse   Aim / fire       Q E   Rotate       Wheel   Zoom",18)
  label_at(Vector2(382,444),"Esc   Pause      R   Restart      Tab   Craft     B   Build",18)
- label_at(Vector2(382,508),"ENTER  /  A     CONTINUE" if state in ["Deploy","Paused"] else "R  /  Y     RETRY",21,gold)
+ label_at(Vector2(382,508),"ENTER   Salvage      /      V   Siege  •  10 waves" if state=="Deploy" else ("ENTER  /  A     CONTINUE" if state=="Paused" else "R  /  Y     RETRY"),20,gold)
 
  hud.draw_rect(Rect2(345,557,590,135),ink)
  label_at(Vector2(370,582),"AUDIO    ↑ ↓  Select     ← →  Adjust     M  Mute",16,gold)
@@ -1245,5 +1270,112 @@ func verify_factory():
   if frame<0: return
   print("KIT ORE AMMO SPLIT OUTAGE FULL EMPTY RECOVERY OK")
   finish_check()
+
+
+
+func verify_siege():
+ frame+=1
+ if frame==1:
+  tap(KEY_V)
+  check(siege.active and bots.is_empty() and cells.is_empty())
+  tap(KEY_B)
+  tap(KEY_L)
+  check(siege.threat()>1)
+  tap(KEY_B)
+ if frame==7:
+  get_viewport().get_texture().get_image().save_png("user://SiegePrep.png")
+  for u in builder.units:
+   if u.kind==0: u.rounds=0
+  tap(KEY_N)
+ if frame==13:
+  check(siege.wave==1 and bots.size()==1)
+  for b in bots: b.queue_free()
+  bots.clear()
+  # Accelerate spawn intervals and clear enemies to check every transition.
+  for i in range(1,10):
+   var guard=60
+   while not siege.pending.is_empty():
+    guard-=1
+    check(guard>0)
+    if frame<0: return
+    siege.step(2.)
+    if not bots.is_empty():
+     var foe=bots.pop_front()
+     foe.queue_free()
+   siege.step(.1)
+   check(siege.prep>0 and siege.wave==i)
+   if frame<0: return
+   tap(KEY_N)
+  check(siege.wave==10 and siege.pending==["Excavator"])
+  siege.wave=7
+  siege.spawn_in=90
+  var sent=siege.spawn_enemy("Sentinel",Vector3(-3,0,-3))
+  var sab=siege.spawn_enemy("Saboteur",Vector3(-2.5,0,-7.1))
+  player.position=Vector3(-1,0,-4)
+  zoom=10
+  angle=.1
+  camera()
+ if frame==26:
+  get_viewport().get_texture().get_image().save_png("user://Raiders.png")
+  check(bots[0].phase=="windup" and bots[1].phase=="windup")
+  var sab=bots[1]
+  var tile=sab.mark
+  check(tile!=null)
+  if frame<0: return
+  var held=tile.cargo
+  sab.advance(2.,player.position)
+  check(not tile.enabled and tile.cargo==held)
+  tap(KEY_B)
+  builder.cursor=tile.pos
+  tap(KEY_F)
+  check(tile.enabled)
+  tap(KEY_B)
+  check(bots[0].advance(1.3,player.position))
+  for b in bots: b.queue_free()
+  bots.clear()
+  player.position=Vector3(12,0,-4)
+  zoom=16
+  siege.wave=10
+  siege.spawn_in=0
+  siege.step(.1)
+  var boss=bots[0]
+  boss.position=Vector3(16,0,-9)
+  camera()
+ if frame==36:
+  get_viewport().get_texture().get_image().save_png("user://DrillCharge.png")
+  var boss=bots[0]
+  check(boss.action=="CHARGE")
+  boss.advance(1.5,player.position)
+  check(boss.advance(.6,player.position))
+  damage_bot(boss,26)
+  check(boss.health==108)
+  boss.position=Vector3(13,0,-7)
+  boss.advance(3.,player.position)
+ if frame==45:
+  get_viewport().get_texture().get_image().save_png("user://Hydraulic.png")
+  var boss=bots[0]
+  check(boss.action=="SLAM" and boss.advance(2.,player.position))
+  damage_bot(boss,30)
+  boss.advance(3.,player.position)
+ if frame==55:
+  get_viewport().get_texture().get_image().save_png("user://Burrow.png")
+  var boss=bots[0]
+  check(boss.buried and not boss.hit(100))
+  for i in 2: boss.advance(1.3,player.position)
+  check(not boss.buried and boss.phase=="recover")
+  boss.position=Vector3(13,0,-7)
+  damage_bot(boss,25)
+  check(siege.boss_down and bots.is_empty() and not siege.taken)
+ if frame==85:
+  player.position=siege.spindle.position-Vector3.UP*.65
+ if frame==88:
+  check(siege.taken)
+  player.position=beacon
+ if frame==96:
+  check(state=="Siege cleared")
+  get_viewport().get_texture().get_image().save_png("user://SiegeClear.png")
+  if frame>0:
+   print("TEN WAVES THREAT PULSE JAM BOSS SPINDLE EXTRACTION OK")
+   finish_check()
 
 

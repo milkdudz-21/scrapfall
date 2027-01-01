@@ -1,5 +1,6 @@
 extends Node3D
 
+var special=false
 var defense=null
 var heavy=false
 var health=2

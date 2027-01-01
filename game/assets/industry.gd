@@ -76,7 +76,7 @@ func deliver(u,type):
   var v=body.get_meta("unit")
   if v.kind==0:
    if type==2 and v.rounds<=54 and (receiver==null or receiver.kind!=0 or v.rounds<receiver.rounds): receiver=v
-  elif v.cargo==0 and (v.kind==5 or type==1) and receiver==null:
+  elif v.enabled and v.cargo==0 and (v.kind==5 or type==1) and receiver==null:
    receiver=v
  if receiver==null: return false
  if receiver.kind==0: receiver.rounds+=6
@@ -117,6 +117,7 @@ func tick(dt):
 func status(u):
  if u.kind==0: return "%d / 60   ROUNDS"%u.rounds if u.rounds else "EMPTY"
  if u.kind==1: return ""
+ if u.kind==5 and not u.enabled: return "JAMMED   F"
  if u.kind==2: return "+%d MW"%(12*u.tier) if u.enabled else "OFF"
  if not online: return "NO POWER"
  if u.blocked: return "BLOCKED"
