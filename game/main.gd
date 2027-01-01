@@ -420,7 +420,7 @@ func draw_hud():
  hud.draw_rect(Rect2(0,0,1280,720),Color("09121d55"))
  hud.draw_rect(Rect2(345,172,590,376),ink)
  hud.draw_rect(Rect2(345,172,590,5),gold)
- label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.4",18,gold)
+ label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.4.1",18,gold)
  label_at(Vector2(380,289),state.to_upper(),44)
  label_at(Vector2(382,329),"Collect five cyan cells and return to the landing ring.",19,cyan)
  label_at(Vector2(382,376),"WASD   Move       Shift   Sprint       Space   Dash",18)
@@ -458,7 +458,10 @@ func verify_audio(dt):
    angle=0
    key_test(KEY_D,true)
   1: key_test(KEY_D,false)
-  2: fire()
+  2:
+   fire()
+   for n in range(1,5):
+    get_tree().create_timer(.15*n).timeout.connect(fire)
   3: mix.cue("blast",-10.0)
   4: mix.cue("pickup",-12.0)
   5:
@@ -635,4 +638,5 @@ func finish_check():
   v.stop()
  await get_tree().create_timer(.16).timeout
  get_tree().quit()
+
 

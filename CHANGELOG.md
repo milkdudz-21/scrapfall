@@ -1,5 +1,9 @@
 # Changelog
 
+## Game 0.4.1 / Dashboard 0.10.1
+
+Replaced the rifle shot with an original downward-sweeping laser sound, added a dashboard preview and tested a five-shot burst. Existing volume settings are preserved.
+
 ## Game 0.4.0 / Dashboard 0.10.0
 
 Added wind and reactor loops, footsteps, Crawler movement, rifle and impact sounds, salvage and end-state cues, persistent volume controls and stereo capture test.
