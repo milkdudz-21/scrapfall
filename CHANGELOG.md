@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0 — Visual development
+
+Added Scrap Desert concept art and combat and construction HUD previews. No gameplay implemented.
+
 ## 0.1.0 — Planning dashboard
 
 Added the game design draft, ten release gates, thirteen prototype checks, reference library and work log. Game v0.1 is pending.

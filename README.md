@@ -18,3 +18,15 @@ Design, research and tool references with their intended uses.
 
 ![Work log](screenshots/Work-log.png)
 Planning history, assumptions and open investigations.
+
+## Visual development
+Open Visuals and use the View selector to compare three studies. These are AI-generated concept art with HTML overlays. All readings are examples.
+
+![Combat](screenshots/Visuals.png)
+Combat reserves the center for aiming.
+
+![Construction](screenshots/Construction.png)
+Construction shows the ammunition deficit and time until starvation.
+
+![Artwork](screenshots/Artwork.png)
+Clean art shows the proposed color and silhouette language.
