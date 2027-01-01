@@ -1,5 +1,5 @@
-# SCRAPFALL | Windows prototype 0.4.1
-[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.4.1). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
+# SCRAPFALL | Windows prototype 0.4.2
+[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.4.2). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
 
 Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and shoot Crawlers. The engineer and desert use Blender models. Crawlers and pickups are placeholders. The tracked machines are static scenery. Construction, permanent progress and boss battles remain design studies.
 
@@ -154,4 +154,4 @@ Seven game clips using original effects and ambience recordings generated with S
 Press Esc then ↑ / ↓ to select Master, Ambience or Effects and ← / → to change by 5%. M toggles mute. Settings persist in user://audio.cfg. Run the stereo mix check with `godot --audio-driver Dummy --path game -- --audio-test`. It records only internal game output to user://mixcheck.wav.
 
 ![Mixer](screenshots/Audio.png)
-Audio tab with a single-shot preview, mixer settings and hit feedback. The stereo test includes a five-shot burst.
+Audio tab with a heavy plasma single-shot preview, mixer settings and hit feedback. The stereo test includes a five-shot burst.

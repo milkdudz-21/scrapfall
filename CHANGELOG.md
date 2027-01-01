@@ -1,5 +1,9 @@
 # Changelog
 
+## Game 0.4.2 / Dashboard 0.10.2
+
+Layered an original plasma discharge with a crisp attack and short stereo reflections. Maintained rifle cadence, mixer levels and impact cues.
+
 ## Game 0.4.1 / Dashboard 0.10.1
 
 Replaced the rifle shot with an original downward-sweeping laser sound, added a dashboard preview and tested a five-shot burst. Existing volume settings are preserved.
