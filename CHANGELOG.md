@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 — Engineer
+
+Added the turnaround, three equipment studies, ten mounting points and Blender notes.
+
 ## 0.2.0 — Visual development
 
 Added Scrap Desert concept art and combat and construction HUD previews. No gameplay implemented.

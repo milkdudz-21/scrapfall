@@ -30,3 +30,15 @@ Construction shows the ammunition deficit and time until starvation.
 
 ![Artwork](screenshots/Artwork.png)
 Clean art shows the proposed color and silhouette language.
+
+## Engineer
+Select Engineer for the ten mounting points and their descriptions. Open either clean PNG for modeling.
+
+![Mount map](screenshots/Engineer.png)
+Proposed equipment sockets and interchangeable kits.
+
+![Turnaround](engineer.png)
+Standard armor from the front, side and rear.
+
+![Kits](loadouts.png)
+Light scatter blaster, standard rifle and heavy plasma cannon studies on a shared character. AI concept art, pending 3D validation.

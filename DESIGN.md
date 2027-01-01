@@ -107,3 +107,25 @@ Godot 4 Forward+ on Windows PC, Blender assets, GDScript first and C# where bene
 
 ## First engineering gate
 Build a small graybox with a slope, wall, ore marker and machine silhouette. Verify camera-relative movement at four rotations, independent aim, sprint, dash, collision, zoom and visibility behind the wall with both input methods. Capture footage or screenshots and record failures before advancing to combat. The dashboard tracks subsequent gates.
+
+## Engineer modeling reference
+[Turnaround](engineer.png) · [Kit studies](loadouts.png) · [Numbered equipment map](screenshots/Engineer.png)
+
+Proposed Blender setup — metric units, one unit per meter, Z up, facing −Y. Use a common origin on the floor midway between the boots. Start at 2.00 m including helmet. Set the reference width to 4.435 m for 800 pixels of standing height. Align helmet at image row 34 and soles near row 834. Center front, profile and rear on columns 338, 850 and 1436 respectively, then align by hips. Use front for width, side for depth and rear for pack details. Resolve small discrepancies in the blockout. These are concept views, not exact projections.
+
+Build one flexible graphite undersuit and one skeleton. Fit the standard ivory kit first. Preserve the orange helmet, cyan goggles and guarded reactor across swaps. Use shared transforms for each slot. Keep the reactor and drone mounts on a permanent harness so changing pack capacity never removes their anchors. Route the heavy hose with a flexible curve and hide it when unequipped.
+
+| Slot | Proposed mount |
+|---|---|
+| 01 Helmet | Head · center above brow. Keep goggles with helmet. |
+| 02 Chest | Upper spine · plate follows chest, leaving waist flexible. |
+| 03 Reactor | Pack center · replace the cyan cartridge inside the frame. |
+| 04 Arms | Upper arms and forearms · separate shells at each elbow. Mirror the pair. |
+| 05 Legs | Thigh, shin and foot · separate pivots at knee and ankle on both sides. |
+| 06 Backpack | Upper spine · anchor frame between shoulder blades. |
+| 07 Primary | Right palm · align grip here. Left hand follows a target on each weapon. |
+| 08 Secondary | Right pack rail · stow a compact weapon vertically. Swap to the primary grip to use. |
+| 09 Utility | Outer left cuff · keep the wrist joint free for aiming. |
+| 10 Drone bay | Top crossbar · launch upward above the handle, clear of the helmet. |
+
+Test each kit in idle, sprint, dash and two-handed aim. Rotate the camera through four quadrants. Check chin against collar, shoulder against cheek, wrist against grip, thigh against belt and pack against stowed gear. Inspect at gameplay zoom before detailing. The heavy cannon is a silhouette study, outside the first playable weapon list.
