@@ -279,7 +279,17 @@ func salvage(p,amount):
  part(item,U*.158,Vector3(.065,.067,.065),"ffde61",1)
  loot.append([item,amount,22.])
 
+var effects=[]
+func wreckage(bot,armor_only):
+ var fx=preload("res://assets/destruction.gd").new()
+ add_child(fx)
+ fx.begin(bot,armor_only)
+ effects.append(fx)
+
 func update_fx(dt,p):
+ for fx in effects.duplicate():
+  fx.advance(dt)
+  if fx.is_queued_for_deletion(): effects.erase(fx)
  for bit in debris.duplicate():
   var obj=bit[0]
   bit[1].y-=14*dt
@@ -298,7 +308,8 @@ func update_fx(dt,p):
   var obj=drop[0]
   drop[2]-=dt
   obj.rotate_y(dt*3)
-  if obj.position.distance_to(p)<1.6:
+  obj.position.y=.29+minf(1.,maxf(0.,drop[2]-18.5))*.92
+  if Vector2(obj.position.x-p.x,obj.position.z-p.z).length()<1.55:
    scrap_count+=drop[1]
    energy=minf(100,energy+drop[1]*8)
    mix.cue("pickup",-17.,1.55)
@@ -365,10 +376,10 @@ func fire():
   end=victim.position+U*victim.chassis.position.y
   scatter(end,10,false)
   if victim.hit():
-   scatter(end,12,true)
    salvage(victim.position,3 if victim.heavy else 1)
+   wreckage(victim,false)
    bots.erase(victim)
-   victim.queue_free()
+
    kills+=1
    mix.cue("blast",-10.0)
   else:
@@ -386,6 +397,7 @@ func _physics_process(dt):
  if audio_test: verify_audio(dt)
  if test: verify()
  if combat_test: verify_combat()
+ if destruction_test: verify_destruction()
  if wind_test: verify_wind()
  if state!="": return
  elapsed+=dt
@@ -512,7 +524,7 @@ func draw_hud():
  hud.draw_rect(Rect2(0,0,1280,720),Color("09121d55"))
  hud.draw_rect(Rect2(345,172,590,376),ink)
  hud.draw_rect(Rect2(345,172,590,5),gold)
- label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.5",18,gold)
+ label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.5.1",18,gold)
  label_at(Vector2(380,289),state.to_upper(),44)
  label_at(Vector2(382,329),"Collect five cyan cells and return to the landing ring.",19,cyan)
  label_at(Vector2(382,376),"WASD   Move       Shift   Sprint       Space   Dash",18)
@@ -665,6 +677,7 @@ func verify():
   if frame<0: return
   print("MOVEMENT COLLISION CAMERA COMBAT OK")
   for shot in shots: shot[0].queue_free()
+  for fx in effects: fx.queue_free()
   for bit in debris: bit[0].queue_free()
   for drop in loot: drop[0].queue_free()
   state="inspect"
@@ -781,9 +794,60 @@ func verify_combat():
   bots.clear()
   player.position=Vector3(-5,0,4)
   crawler(Vector3(-5,0,-2),true)
+ if frame==110:
+  check(effects[-1].impact)
  if frame==298:
+  check(effects.is_empty())
   check(hp==55)
   if frame>0:
    print("INTERRUPT ARMOR LEAP SALVAGE PATH RUSH OK")
    finish_check()
+
+
+var destruction_test=OS.get_cmdline_user_args().has("--destruction-test")
+func verify_destruction():
+ pad=true
+ aim=Vector3.RIGHT
+ frame+=1
+ if frame==1:
+  state=""
+  pad=true
+  aim=Vector3.RIGHT
+  spawn=100
+  angle=.29
+  zoom=6.6
+  player.position=Vector3(-2,0,-2)
+  for i in 2:
+   bots[i].position=Vector3(1.1,0,-2 if i==0 else -6)
+   bots[i].phase="recover"
+   bots[i].timer=10
+   bots[i].rotation.y=2.28
+ if frame==6:
+  for i in 5: fire()
+  check(kills==1 and loot.size()==1)
+ if frame==44:
+  check(loot[0][0].position.distance_to(Vector3(1.1,1.21,-2))<.15)
+  check(effects[-1].impact and bots.size()==1)
+  effects[-1].discharge()
+ if frame==47:
+  get_viewport().get_texture().get_image().save_png("user://ShortCircuit.png")
+  state="Paused"
+  set_meta("age",effects[-1].age)
+ if frame==57:
+  check(effects[-1].age==get_meta("age"))
+  state=""
+ if frame==90:
+  aim=Vector3.RIGHT
+  player.position=Vector3(-2,0,-6)
+  fire()
+  fire()
+  check(kills==2 and loot.size()==2 and bots.is_empty())
+  check(effects[-1].chunks.size()>20)
+ if frame==98: get_viewport().get_texture().get_image().save_png("user://Burst.png")
+ if frame==245:
+  check(effects.is_empty() and loot.size()==2 and hp==100)
+  if frame>0:
+   print("COLLAPSE SPARKS BURST CLEANUP PAUSE OK")
+   finish_check()
+
 

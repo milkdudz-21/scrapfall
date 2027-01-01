@@ -1,5 +1,5 @@
-# SCRAPFALL | Windows prototype 0.5.0
-[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.5.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
+# SCRAPFALL | Windows prototype 0.5.1
+[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.5.1). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
 
 Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and fight Crawlers and Scrappers. The engineer and desert use Blender models. Cell pickups are placeholders. The tracked machines are static scenery. Construction, permanent progress and boss battles remain design studies.
 
@@ -179,3 +179,12 @@ A Scrapper with its shell knocked off.
 
 ![Wreck](screenshots/Wreck.png)
 Scrap and fragments after a kill.
+
+## Enemy destruction
+The final hit immediately removes the enemy from combat. Collect scrap while the effect plays. Fragments and sparks do no damage. Test with `godot --path game --fixed-fps 60 --quit-after 300 -- --destruction-test`.
+
+![Crawler breakup](screenshots/Burst.png)
+Crawler parts scatter away from a brief orange flash.
+
+![Scrapper collapse](screenshots/ShortCircuit.png)
+The Scrapper folds down and discharges electricity across its claws. The gold pickup hovers above the wreck.

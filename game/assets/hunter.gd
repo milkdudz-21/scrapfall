@@ -46,7 +46,7 @@ func hit():
   timer=.88
  if shell.visible and health<=capacity/2:
   shell.hide()
-  get_parent().scatter(position+Vector3.UP*chassis.position.y,5,true)
+  get_parent().wreckage(self,true)
  flash=.085
  for mesh in surface: mesh.material_overlay=white
  return health<=0

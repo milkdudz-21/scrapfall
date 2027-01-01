@@ -1,5 +1,9 @@
 # Changelog
 
+## Game 0.5.1 / Dashboard 0.11.1
+
+Added flying armor and Crawler components, Scrapper collapse with electrical arcs, dust, impact audio and light, floating salvage and a destruction test. Combat values unchanged.
+
 ## Game 0.5.0 / Dashboard 0.11.0
 
 Introduced two Blender enemies, leg and claw movement, attack indicators, grid routing, interrupt windows, health bars, hit flashes, sparks, breakable armor, debris and energy salvage. Added the Combat tab and encounter tests.
