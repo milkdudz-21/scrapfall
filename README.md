@@ -1,5 +1,5 @@
-# SCRAPFALL | Windows prototype 0.2
-[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.2.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
+# SCRAPFALL | Windows prototype 0.3
+[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.3.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
 
 Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and shoot Crawlers. The engineer and desert use Blender models. Crawlers and pickups are placeholders. The tracked machines are static scenery. Construction, permanent progress and boss battles remain design studies.
 
@@ -132,3 +132,18 @@ The cyan reactor identifies the engineer from behind.
 
 ![Canyon](screenshots/Canyon.png)
 A rock wall and scattered debris at the outer boundary.
+
+## Wind and footprints
+This build is silent. Open Weather in the dashboard to review the captures below. Walking and sprinting stamp the sand. Dashing throws a dust trail. Strong winds erase the marks faster. Cosmetic effects pause with gameplay. Test with `godot --path game --fixed-fps 60 --quit-after 180 -- --wind-test`.
+
+![Weather dashboard](screenshots/Weather.png)
+Close, normal and wide views of the wind test.
+
+![Sprint](screenshots/Tracks.png)
+Boot tread and dust on open sand.
+
+![Dash](screenshots/Gust.png)
+Dust lifted by a dash.
+
+![Wide view](screenshots/Wide.png)
+Wind over the basin at maximum zoom distance.

@@ -49,6 +49,8 @@ var shots=[]
 var walk=0.0
 var test=OS.get_cmdline_user_args().has("--verify")
 var frame=0
+var weather=preload("res://assets/weather.gd").new()
+var wind_test=OS.get_cmdline_user_args().has("--wind-test")
 
 func part(parent,pos,size,col,kind=0):
  var obj=MeshInstance3D.new()
@@ -96,6 +98,7 @@ func block(p,size,col):
 
 func _ready():
  seed(264)
+ add_child(weather)
  if test:
   var license_file=FileAccess.open("user://Godot.txt",FileAccess.WRITE)
   license_file.store_string(Engine.get_license_text())
@@ -268,6 +271,7 @@ func fire():
 
 func _physics_process(dt):
  if test: verify()
+ if wind_test: verify_wind()
  if state!="": return
  elapsed+=dt
  cool-=dt
@@ -285,7 +289,9 @@ func _physics_process(dt):
  if dash>0:
   player.velocity=momentum*21
   dash-=dt
+ var previous=player.position
  player.move_and_slide()
+ weather.update_sand(dt,player.position,player.position-previous)
  var p=player.position
  var stride=minf(player.velocity.length()/5.0,1.0)
  walk+=dt*minf(player.velocity.length(),8)*2.5
@@ -375,7 +381,7 @@ func draw_hud():
   hud.draw_circle(loc,10,Color.BLACK)
   hud.draw_circle(loc,7,cyan,false,3)
   label_at(loc+Vector2(-22,-17),"HOME" if cells.is_empty() else str(roundi(nearest))+" m",16)
-  if immune>0.62: hud.draw_rect(Rect2(0,0,1280,720),Color("ff503348"))
+  if immune>0.62 and not wind_test: hud.draw_rect(Rect2(0,0,1280,720),Color("ff503348"))
   hud.draw_rect(Rect2(953,648,302,48),ink)
   label_at(Vector2(974,679),"RIFLE   /   ∞        ESC   PAUSE",17)
   if pad: hud.draw_circle(cam.unproject_position(player.position+aim*3+U*0.7),8,cyan,false,2)
@@ -486,4 +492,43 @@ func key_test(code,down):
  Input.parse_input_event(e)
  Input.flush_buffered_events()
 
+
+
+func verify_wind():
+ frame+=1
+ if frame==1:
+  state=""
+  immune=100
+  pad=true
+  aim=Vector3.RIGHT
+  angle=0
+  weather.clock=3.6
+  player.position=Vector3(-9,0,-1.8)
+  key_test(KEY_D,true)
+ if frame==74: key_test(KEY_SHIFT,true)
+ if frame==92: zoom=4
+ if frame==97:
+  check(weather.cursor>5)
+  get_viewport().get_texture().get_image().save_png("user://Tracks.png")
+  zoom=9.8
+ if frame==106: key_test(KEY_SPACE,true)
+ if frame==114:
+  get_viewport().get_texture().get_image().save_png("user://Gust.png")
+  key_test(KEY_D,false)
+  key_test(KEY_SPACE,false)
+  key_test(KEY_SHIFT,false)
+  zoom=23
+ if frame==122:
+  get_viewport().get_texture().get_image().save_png("user://Wide.png")
+  state="Paused"
+  set_meta("freeze",weather.clock)
+ if frame==128:
+  check(weather.clock==get_meta("freeze"))
+  var count=weather.cursor
+  for i in 1400: weather.update_sand(1./60.,player.position,Vector3.ZERO)
+  check(count==weather.cursor)
+  for item in weather.tracks: check(not item[0].visible)
+  if frame>0:
+   print("TRACKS WIND PAUSE FADE OK")
+   get_tree().quit()
 
