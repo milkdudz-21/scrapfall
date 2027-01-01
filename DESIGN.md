@@ -189,3 +189,19 @@ Introduce one attack per phase, retaining earlier patterns between new attacks. 
 Rig four legs with planted feet, independent drill spindles, retractable pistons and two sliding shutters. Detach armor once per break. A shortened charge must also shorten its warning lane. Keep the reactor covered outside recovery despite the open pose in the concept.
 
 At zero health cancel pending impacts, bank the trophy once and stop drill rotation. Fold the legs, vent steam and drop the drive spindle on reachable ground. Debris is cosmetic. Extraction unlocks the reserve-powered drill blueprint. Death before extraction loses the spindle but keeps the trophy. Test both outcomes across reloads. The drill can finish a cycle on stored power, but the belt still requires power to carry the ore.
+
+## Field workbench · v0.6
+Collect gold drops from Crawlers (one scrap and one circuit) or Scrappers (three scrap and one plating). Each scrap still restores eight energy when picked up. The cyan mission cells cannot be spent.
+
+Press Tab or I during combat. Select a row and click the orange button, or use ↑ / ↓ and Enter. Esc or Tab closes the workbench. Combat pauses while it is open. Crafted gear equips immediately. F cycles owned weapons. Keys 1–3 select rifle, scattergun and plasma rifle. Controller mappings are X, D-pad up/down, A to craft, B to close and D-pad left to cycle. Physical controller testing is pending.
+
+| Recipe | Scrap | Circuits | Plating | Result |
+|---|---:|---:|---:|---|
+| Pulse capacitor | 2 | 2 | 0 | Standard rifle deals 2 damage instead of 1 |
+| Reinforced armor | 3 | 0 | 1 | Reduce each incoming hit by 5 |
+| Scattergun | 4 | 1 | 1 | Five 1-damage pellets up to 8 m |
+| Plasma rifle | 5 | 3 | 1 | 4 damage up to 22 m |
+| Hull patch | 2 | 0 | 0 | Instantly restore up to 35 health |
+
+Run-only inventory resets on restart. A patch is repeatable when wounded. Weapon mods and armor are one-time purchases per run. Test with `godot --path game --fixed-fps 60 --quit-after 220 -- --craft-test`.
+

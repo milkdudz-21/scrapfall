@@ -1,5 +1,5 @@
-# SCRAPFALL | Windows prototype 0.5.1
-[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.5.1). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
+# SCRAPFALL | Windows prototype 0.6.0
+[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.6.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
 
 Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and fight Crawlers and Scrappers. The engineer and desert use Blender models. Cell pickups are placeholders. The tracked machines are static scenery. Construction, permanent progress and boss battles remain design studies.
 
@@ -188,3 +188,36 @@ Crawler parts scatter away from a brief orange flash.
 
 ![Scrapper collapse](screenshots/ShortCircuit.png)
 The Scrapper folds down and discharges electricity across its claws. The gold pickup hovers above the wreck.
+
+## Field workbench · v0.6
+Collect gold drops from Crawlers (one scrap and one circuit) or Scrappers (three scrap and one plating). Each scrap still restores eight energy when picked up. The cyan mission cells cannot be spent.
+
+Press Tab or I during combat. Select a row and click the orange button, or use ↑ / ↓ and Enter. Esc or Tab closes the workbench. Combat pauses while it is open. Crafted gear equips immediately. F cycles owned weapons. Keys 1–3 select rifle, scattergun and plasma rifle. Controller mappings are X, D-pad up/down, A to craft, B to close and D-pad left to cycle. Physical controller testing is pending.
+
+| Recipe | Scrap | Circuits | Plating | Result |
+|---|---:|---:|---:|---|
+| Pulse capacitor | 2 | 2 | 0 | Standard rifle deals 2 damage instead of 1 |
+| Reinforced armor | 3 | 0 | 1 | Reduce each incoming hit by 5 |
+| Scattergun | 4 | 1 | 1 | Five 1-damage pellets up to 8 m |
+| Plasma rifle | 5 | 3 | 1 | 4 damage up to 22 m |
+| Hull patch | 2 | 0 | 0 | Instantly restore up to 35 health |
+
+Run-only inventory resets on restart. A patch is repeatable when wounded. Weapon mods and armor are one-time purchases per run. Test with `godot --path game --fixed-fps 60 --quit-after 220 -- --craft-test`.
+
+![Crafting dashboard](screenshots/Crafting.png)
+Drop sources and recipe reference.
+
+![Workbench](screenshots/Inventory.png)
+Inventory balances before crafting.
+
+![Missing resources](screenshots/Missing.png)
+An unaffordable craft leaves balances unchanged.
+
+![Installed](screenshots/Fitted.png)
+Purchased equipment cannot be charged twice.
+
+![Scattergun](screenshots/Scatter.png)
+Close-range pellet spread.
+
+![Plasma](screenshots/Plasma.png)
+Plasma barrel and shoulder reinforcement.

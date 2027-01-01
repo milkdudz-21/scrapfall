@@ -38,9 +38,9 @@ func setup(model,is_heavy):
  rng.seed=int(1000*position.length())+1
  cycle=rng.randf()*TAU
 
-func hit():
+func hit(damage=1):
  var interrupt=phase=="windup"
- health-=2 if interrupt else 1
+ health-=damage*(2 if interrupt else 1)
  if interrupt:
   phase="recover"
   timer=.88

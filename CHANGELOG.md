@@ -1,5 +1,9 @@
 # Changelog
 
+## Game 0.6.0 / Dashboard 0.12.0
+
+Added a paused workbench, scrap, circuits, plating, pickup feedback, five recipes, visible equipment, weapon switching and crafting tests.
+
 ## Game 0.5.1 / Dashboard 0.11.1
 
 Added flying armor and Crawler components, Scrapper collapse with electrical arcs, dust, impact audio and light, floating salvage and a destruction test. Combat values unchanged.

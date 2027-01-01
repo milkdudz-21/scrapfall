@@ -192,6 +192,7 @@ func _ready():
  torso=rig.find_child("Torso",true,false)
  gun=rig.find_child("Rifle",true,false)
  muzzle_node=rig.find_child("Muzzle",true,false)
+ bench.mount(self)
  for suffix in ["L","R"]:
   legs.append([rig.find_child("Hip"+suffix,true,false),rig.find_child("Shin"+suffix,true,false)])
  for x in [-1,1]:
@@ -213,7 +214,7 @@ func _ready():
 var paths=AStarGrid2D.new()
 var debris=[]
 var loot=[]
-var scrap_count=0
+var bench=preload("res://assets/workbench.gd").new()
 var arrivals=0
 var fx_rng=RandomNumberGenerator.new()
 
@@ -277,6 +278,8 @@ func salvage(p,amount):
  var item=part(self,p+U*.29,Vector3(.26,.18,.26),GOLD,1)
  part(item,U*.105,Vector3(.155,.052,.155),DARK,1)
  part(item,U*.158,Vector3(.065,.067,.065),"ffde61",1)
+ for j in (3 if amount==3 else 1):
+  part(item,U*(.23+j*.075),Vector3(.29,.059,.21),WHITE if amount==3 else ICE)
  loot.append([item,amount,22.])
 
 var effects=[]
@@ -310,7 +313,11 @@ func update_fx(dt,p):
   obj.rotate_y(dt*3)
   obj.position.y=.29+minf(1.,maxf(0.,drop[2]-18.5))*.92
   if Vector2(obj.position.x-p.x,obj.position.z-p.z).length()<1.55:
-   scrap_count+=drop[1]
+   bench.collect(drop[1])
+   for j in 8:
+    var spark=part(self,obj.position,Vector3(.055,.16,.055),"ffde61")
+    var push=Vector3.RIGHT.rotated(U,j*PI/4)*1.45+U*3.1
+    debris.append([spark,push,.3,false])
    energy=minf(100,energy+drop[1]*8)
    mix.cue("pickup",-17.,1.55)
    drop[2]=0
@@ -332,6 +339,9 @@ func _input(e):
  if not e.is_pressed(): return
  var key=e.keycode if e is InputEventKey else 0
  var btn=e.button_index if e is InputEventJoypadButton else -1
+ if bench.handle(e,key,btn):
+  hud.queue_redraw()
+  return
  if key==KEY_M or (state!="" and key in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT]):
   mix.adjust(key)
   hud.queue_redraw()
@@ -358,9 +368,15 @@ func _input(e):
  hud.queue_redraw()
 
 func fire():
- mix.cue("shot",-10.5,mix.rng.randf_range(.96,1.04))
+ mix.cue("shot",-10.5,mix.rng.randf_range(.96,1.04)*[1.,.71,1.24][bench.weapon])
+ if bench.weapon==1:
+  for offset in [0.,-.14,.14,-.28,.28]: bolt(aim.rotated(U,offset),1)
+ else:
+  bolt(aim,4 if bench.weapon==2 else (2 if bench.installed[0] else 1))
+
+func bolt(direction,damage):
  var start=player.position+U*0.7
- var end=start+aim*19
+ var end=start+direction*bench.REACH[bench.weapon]
  var ray=PhysicsRayQueryParameters3D.create(start,end)
  ray.exclude=[player.get_rid()]
  var hit=get_world_3d().direct_space_state.intersect_ray(ray)
@@ -368,14 +384,14 @@ func fire():
  var victim=null
  for b in bots:
   var v=b.position+U*.7-start
-  var along=v.dot(aim)
-  if (along>0 or v.length()<.55) and along<start.distance_to(end) and (v-aim*along).length()<(1.04 if b.heavy else .86):
-   end=start+aim*along
+  var along=v.dot(direction)
+  if (along>0 or v.length()<.55) and along<start.distance_to(end) and (v-direction*along).length()<(1.04 if b.heavy else .86):
+   end=start+direction*along
    victim=b
  if victim:
   end=victim.position+U*victim.chassis.position.y
-  scatter(end,10,false)
-  if victim.hit():
+  scatter(end,4 if bench.weapon==1 else 10,false)
+  if victim.hit(damage):
    salvage(victim.position,3 if victim.heavy else 1)
    wreckage(victim,false)
    bots.erase(victim)
@@ -388,7 +404,7 @@ func fire():
   mix.cue("blast",-17.0,1.6)
  var muzzle=muzzle_node.global_position
  kick=0.11
- var tracer=part(self,(muzzle+end)/2,Vector3(0.055,0.055,muzzle.distance_to(end)),"ffde61")
+ var tracer=part(self,(muzzle+end)/2,Vector3(0.055,0.055,muzzle.distance_to(end)),ICE if bench.weapon==2 else "ffde61")
  if muzzle.distance_to(end)>0.01: tracer.look_at(end)
  shots.append([tracer,0.07])
 
@@ -396,6 +412,7 @@ func _physics_process(dt):
  mix.ambience(weather.strength,state)
  if audio_test: verify_audio(dt)
  if test: verify()
+ if craft_test: verify_crafting()
  if combat_test: verify_combat()
  if destruction_test: verify_destruction()
  if wind_test: verify_wind()
@@ -442,7 +459,7 @@ func _physics_process(dt):
  suit.rotation.y=atan2(-aim.x,-aim.z)
  if cool<=0 and (Input.is_mouse_button_pressed(1) or Input.get_joy_axis(0,5)>0.4):
   fire()
-  cool=0.15
+  cool=bench.DELAY[bench.weapon]
  for shot in shots.duplicate():
   shot[1]-=dt
   if shot[1]<=0:
@@ -474,7 +491,7 @@ func _physics_process(dt):
  for bot in bots:
   nearest_bot=minf(nearest_bot,bot.position.distance_to(p))
   if bot.tick(dt,self,p) and immune<=0 and dash<=0:
-   hp=maxi(0,hp-(30 if bot.heavy else 15))
+   hp=maxi(0,hp-(30 if bot.heavy else 15)+(5 if bench.installed[1] else 0))
    mix.cue("blast",-10.0,.82)
    immune=0.85
    if hp<=0:
@@ -488,6 +505,9 @@ func label_at(pos,txt,size=18,color=Color.WHITE):
 
 func draw_hud():
  if state=="inspect": return
+ if state=="Inventory":
+  bench.draw()
+  return
  var ink=Color("10191fed")
  var cyan=Color(ICE)
  var gold=Color("ffb044")
@@ -504,8 +524,11 @@ func draw_hud():
  if mix.muted or mix.levels[0]==0: label_at(Vector2(1110,48),"MUTED  /  M",18,gold)
  if state=="":
   for bot in bots: bot.indicators(hud,cam)
-  hud.draw_rect(Rect2(24,104,176,32),ink)
-  label_at(Vector2(42,126),"SCRAP   +%d" % scrap_count,16,gold)
+  hud.draw_rect(Rect2(24,104,296,44),ink)
+  label_at(Vector2(40,132),"TAB   GEAR    /    %d SCRAP" % bench.stock.x,16,gold)
+  if elapsed<bench.until:
+   hud.draw_rect(Rect2(442,34,396,46),ink)
+   label_at(Vector2(466,64),bench.toast,18,cyan)
   var focus=beacon
   var nearest=1000
   for c in cells:
@@ -518,18 +541,18 @@ func draw_hud():
   label_at(loc+Vector2(-22,-17),"HOME" if cells.is_empty() else str(roundi(nearest))+" m",16)
   if immune>0.62 and not wind_test: hud.draw_rect(Rect2(0,0,1280,720),Color("ff503348"))
   hud.draw_rect(Rect2(953,648,302,48),ink)
-  label_at(Vector2(974,679),"RIFLE   /   ∞        ESC   PAUSE",17)
+  label_at(Vector2(970,679),bench.WEAPONS[bench.weapon]+"    /    F   SWAP",17)
   if pad: hud.draw_circle(cam.unproject_position(player.position+aim*3+U*0.7),8,cyan,false,2)
   return
  hud.draw_rect(Rect2(0,0,1280,720),Color("09121d55"))
  hud.draw_rect(Rect2(345,172,590,376),ink)
  hud.draw_rect(Rect2(345,172,590,5),gold)
- label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.5.1",18,gold)
+ label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.6",18,gold)
  label_at(Vector2(380,289),state.to_upper(),44)
  label_at(Vector2(382,329),"Collect five cyan cells and return to the landing ring.",19,cyan)
  label_at(Vector2(382,376),"WASD   Move       Shift   Sprint       Space   Dash",18)
  label_at(Vector2(382,410),"Mouse   Aim / fire       Q E   Rotate       Wheel   Zoom",18)
- label_at(Vector2(382,444),"Esc   Pause       R   Restart",18)
+ label_at(Vector2(382,444),"Esc   Pause      R   Restart      Tab   Craft",18)
  label_at(Vector2(382,508),"ENTER  /  A     CONTINUE" if state in ["Deploy","Paused"] else "R  /  Y     RETRY",21,gold)
 
  hud.draw_rect(Rect2(345,557,590,135),ink)
@@ -789,7 +812,7 @@ func verify_combat():
   player.position=Vector3(3,0,-1)
   energy=20
  if frame==66:
-  check(scrap_count==3 and energy>=44)
+  check(bench.stock.x==3 and energy>=44)
   bots[0].queue_free()
   bots.clear()
   player.position=Vector3(-5,0,4)
@@ -850,4 +873,106 @@ func verify_destruction():
    print("COLLAPSE SPARKS BURST CLEANUP PAUSE OK")
    finish_check()
 
+
+
+var craft_test=OS.get_cmdline_user_args().has("--craft-test")
+func tap(code):
+ key_test(code,true)
+ key_test(code,false)
+
+func verify_crafting():
+ frame+=1
+ pad=true
+ aim=Vector3.RIGHT
+ if frame==1:
+  state=""
+  spawn=100
+  for bot in bots: bot.queue_free()
+  bots.clear()
+  for i in 2: salvage(Vector3.ZERO,1)
+  salvage(Vector3.ZERO,3)
+ if frame==3:
+  check(bench.stock==Vector3i(5,2,1))
+  tap(KEY_TAB)
+  check(state=="Inventory")
+  set_meta("start",elapsed)
+ if frame==8:
+  get_viewport().get_texture().get_image().save_png("user://Inventory.png")
+  check(elapsed==get_meta("start"))
+  click_workbench(Vector2(300,375))
+  click_workbench(Vector2(720,534))
+  check(bench.weapon==1 and bench.stock==Vector3i(1,1,0))
+  tap(KEY_ENTER)
+  check(bench.stock==Vector3i(1,1,0))
+  tap(KEY_UP)
+  tap(KEY_ENTER)
+  check(not bench.installed[1] and bench.stock==Vector3i(1,1,0))
+ if frame==13:
+  get_viewport().get_texture().get_image().save_png("user://Missing.png")
+  tap(KEY_ESCAPE)
+  check(state=="")
+  crawler(Vector3(2.1,0,0),true)
+  fire()
+  check(kills==1)
+ if frame==16:
+  get_viewport().get_texture().get_image().save_png("user://Scatter.png")
+  for i in 4: salvage(Vector3.ZERO,1)
+  for i in 3: salvage(Vector3.ZERO,3)
+ if frame==19:
+  tap(KEY_I)
+  tap(KEY_ENTER)
+  check(bench.installed[1])
+  tap(KEY_UP)
+  tap(KEY_ENTER)
+  check(bench.weapon==0 and bench.installed[0])
+  tap(KEY_UP)
+  var held=bench.stock
+  tap(KEY_ENTER)
+  check(bench.stock==held)
+  hp=90
+  tap(KEY_ENTER)
+  check(hp==100 and bench.stock.x==held.x-2)
+  tap(KEY_UP)
+  tap(KEY_ENTER)
+  check(bench.weapon==2 and bench.installed[3])
+ if frame==24:
+  get_viewport().get_texture().get_image().save_png("user://Fitted.png")
+  tap(KEY_TAB)
+  var foe=crawler(Vector3(3.3,0,0),true)
+  fire()
+  check(foe.health==1)
+  foe.phase="strike"
+  foe.target=Vector3.ZERO
+  foe.origin=foe.position
+  foe.timer=.01
+ if frame==28:
+  check(hp==75)
+
+  tap(KEY_1)
+  check(bench.weapon==0)
+  var other=crawler(Vector3(.91,0,0))
+  fire()
+  check(other.health==0)
+  tap(KEY_F)
+  check(bench.weapon==1)
+  tap(KEY_3)
+  check(bench.weapon==2)
+  zoom=5.5
+  player.position=Vector3(-1,0,-2.1)
+  for enemy in bots: enemy.queue_free()
+  bots.clear()
+  bench.until=0
+ if frame==169: fire()
+ if frame==172:
+  get_viewport().get_texture().get_image().save_png("user://Plasma.png")
+  if frame>0:
+   print("INVENTORY PRICES ARMOR REPAIR WEAPONS OK")
+   finish_check()
+
+func click_workbench(pos):
+ var event=InputEventMouseButton.new()
+ event.button_index=MOUSE_BUTTON_LEFT
+ event.pressed=true
+ event.position=pos
+ _input(event)
 
