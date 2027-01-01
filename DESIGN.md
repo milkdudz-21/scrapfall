@@ -1,0 +1,109 @@
+# SCRAPFALL | Game design 0.1
+
+## Direction
+A stranded engineer turns the planet’s machines into a fortress. Fight for scrap, craft parts, automate ammunition and decide when to extract. Every new machine increases the danger. The key playtest question is whether players willingly leave a functioning line to fight farther from home.
+
+Use an isometric 3D camera with proposed rotation and zoom. Combine stylized industrial silhouettes with a post-apocalyptic wasteland. Show glowing parts, moving gears and pistons, visible belt cargo, physically simulated debris, destructible machines, recoil, impact effects and dynamically lit explosions. Dynamic weather, day and night and volumetric fog must preserve readable enemy warnings. Fade occluding roofs and mark threats with shapes as well as color.
+
+Working defaults from the vote column are an expanding procedural world, pilotable mechs alongside the engineer, 45–90 minute runs and single-player first with possible 2–4 player co-op later. SCRAPFALL is a working title.
+
+## Engineer and arsenal
+All ten powered exosuit slots change the visible model. Helmet handles detection, chest armor, reactor energy, arms handling and crafting, legs mobility and backpack storage. Mount primary and secondary weapons, a utility device and a companion drone bay. Start with sprint and dash. Unlock dodge roll, jetpack, grapple and temporary shield through progression.
+
+Combine a frame, barrel, reactor, magazine, modifier and special effect. A shotgun frame with plasma reactor, electrical modifier and ricochet effect bounces electrified plasma between targets. Prototype rule to test — each pellet bounces once and cannot hit the same target twice.
+
+| Family | Examples |
+|---|---|
+| Ballistic | Rifle, shotgun, minigun |
+| Energy | Plasma rifle, beam cannon, railgun |
+| Explosive | Rocket launcher, mortar, grenade launcher |
+| Electrical | Tesla cannon, chain lightning gun |
+| Chemical | Acid sprayer, corrosive launcher |
+| Melee | Hydraulic hammer, plasma blade |
+| Experimental | Gravity cannon, singularity launcher |
+
+Show text and color together. Common white, Uncommon green, Rare blue, Epic purple, Legendary orange and Prototype red.
+
+## Fortress
+- Gather with drills, salvage drones, collectors, excavators and enemy recycling stations.
+- Process with smelters, refiners, assemblers, ammunition factories, component manufacturers and research labs.
+- Move goods through belts, splitters, mergers, robotic arms, storage and logistics drones.
+- Supply power from basic generators, solar, wind, fuel and fusion with battery banks.
+- Defend with machine gun turrets, flamethrowers, missiles, lasers, electric fences, mines, shields, repair stations and walls.
+
+The full chain combines smelted ingots from a drill with recycled components from a collector. An assembler feeds the ammunition factory. Split its output across two turret belts.
+
+## First playable run | proposed test
+Use a fixed Scrap Desert basin before introducing generation. Place ore west of the wreck, a narrow northern entrance and a longer eastern flank. Give the player a rifle, a manual repair tool and enough salvage to recover from a misplaced drill. Make shotgun and plasma rifle craftable.
+
+| Waves | Decision | Evidence to collect |
+|---|---|---|
+| 1–2 | Fight Scrappers and Crawlers, salvage and choose a weapon | Can players find and craft the shotgun unaided? |
+| 3–4 | Connect generator, drill and ammo factory with visible belts | Time until the first automated shot |
+| 5–6 | Split ammo between two machine gun turrets as Sentinels fire from range | Can players spot a starved turret? |
+| 7–9 | Saboteurs break the line while pressure rises | Can players repair it under fire or win manually? |
+| 10 | Dodge the Excavator’s marked drill charge and attack exposed joints | Can players read the warning and extract the boss part? |
+
+Prototype recipe skips intermediate machines. Test one ore every two seconds, one ore per six-round pack, one pack every two seconds. Two turrets firing two rounds each per second consume four rounds per second against three produced. With 30 rounds buffered per turret and even delivery, continuous fire drains reserves in roughly a minute. Display empty, blocked, damaged and unpowered states. Offer hand-fed ammunition and manual salvage so a broken belt never ends a run by itself.
+
+## Threat and enemies
+Show the projected threat change before placement. Test increases from installed machines plus active power use. Keep a wave-based minimum to prevent shutdown exploits. Telegraph the incoming lane before escalating.
+
+1. Detected — recon drones
+2. Located — light attackers
+3. Targeted — armored machines
+4. Hostile — coordinated attacks
+5. Siege — artillery and heavy machines
+6. Extermination — elites and bosses
+7. Overload — continuous escalation
+
+Scrappers close fast, Crawlers swarm, Sentinels fire at range and Bulwarks absorb damage. Leeches drain power, Saboteurs attack production, Burrowers bypass walls, Fabricators spawn units, Harvesters steal stock and Reapers pursue the engineer.
+
+## World and bosses
+Vary deposits, terrain, installations, abandoned facilities and secrets each run. Validate reachable ore and an extraction route for each seed. Proposed regional pairings follow. Boss parts unlock exclusive equipment and machinery.
+
+| Region | Hazard | Encounter |
+|---|---|---|
+| Scrap Desert | Sandstorms and scarcity | The Excavator, rotating drills |
+| Abandoned Factory | Automated defenses and industrial hazards | The Foundry, mobile reinforcement factory |
+| Molten Foundry | Lava and extreme temperatures | The Leviathan, tunneling worm |
+| Frozen Wasteland | Reduced power efficiency | The Overseer, aerial drone controller |
+| Toxic Outlands | Corrosion and contamination | The Titan, walking fortress |
+| Mechanical Core | Unstable energy and elites | The Architect, planetary intelligence |
+
+## Death, extraction and research
+Death clears the factory, run weapons, raw materials, temporary upgrades and current world. Retain discoveries, blueprints, classes, permanent technology, cosmetics, trophies, successfully extracted components and permanent research currency.
+
+Proposed first reward — discovering a drill grants a permanent research point once. Spend it to unlock a choice between a repair kit and a spare belt bundle next run. A boss trophy records the kill immediately. Its physical component stays at risk until extracted. Test dying after the kill and verify these outcomes independently.
+
+| Branch | Research path |
+|---|---|
+| Combat | Weapons → Damage → Mastery |
+| Industry | Mining → Speed → Factory |
+| Survival | Armor → Health → Repair |
+| Robotics | Drones → AI → Swarms |
+| Energy | Reactors → Shields → Fusion |
+
+Favor new tactics over cumulative bonuses. Proposed class kits follow.
+
+| Class | Starter | Passive | Active |
+|---|---|---|---|
+| Engineer | Rifle | Efficient construction | Repair pulse |
+| Gunner | Minigun | Ammo conservation | Sustained barrage |
+| Technician | Beam rifle | Reduced energy draw | Grid surge |
+| Salvager | Shotgun | Extra recycled parts | Magnetic recovery |
+| Commander | Scout drone | Faster drone repairs | Focus swarm |
+| Demolitionist | Grenade launcher | Reduced blast damage | Remote detonation |
+
+Campaign culminates in defeating the Architect. Roguelite runs randomize the world and retain research. Endless survival escalates indefinitely. Sandbox grants unrestricted construction. Hardcore increases difficulty and death penalties. Keep sandbox rewards separate. Co-op remains a future option.
+
+## Technical plan
+Godot 4 Forward+ on Windows PC, Blender assets, GDScript first and C# where beneficial. GitHub for version control and Steam as the distribution target. Support keyboard, mouse and controller.
+
+- Separate profile, run and presentation. Save versioned local files with stable item IDs. Save the seed, generated changes, inventory, machinery, in-transit packs, wave and RNG state. Preserve a backup during migration. Commit extraction once per run ID.
+- Simulate belt transfers on fixed ticks with bounded buffers. Animate visible items between ports. Test that stopping power and reloading a save neither duplicates nor deletes cargo.
+- Use navigation and enemy state machines for approach, telegraph, attack and recovery. Recheck paths after construction. Limit physics debris independently of damage.
+- HUD proposal — health and energy lower left, weapons lower right, threat and wave above, supply status beside the selected machine. Build overlay shows port arrows, power and predicted threat. Debrief separates lost, retained and extracted items.
+
+## First engineering gate
+Build a small graybox with a slope, wall, ore marker and machine silhouette. Verify camera-relative movement at four rotations, independent aim, sprint, dash, collision, zoom and visibility behind the wall with both input methods. Capture footage or screenshots and record failures before advancing to combat. The dashboard tracks subsequent gates.
