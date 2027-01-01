@@ -1,5 +1,9 @@
 # Changelog
 
+## Game 0.1.0 / Dashboard 0.7.0
+
+First playable Windows field test. Added the Godot project, camera, movement, combat, salvage, extraction, retry and gameplay captures.
+
 ## 0.6.0 — The Excavator
 
 Added the Wave 10 boss concept, three interactive phase references and proposed extraction reward.

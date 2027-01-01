@@ -1,9 +1,40 @@
-# SCRAPFALL
-An isometric industrial survival roguelite in pre-production. [Read the design](DESIGN.md) or download the repository ZIP, extract it and open index.html in a modern browser. No dependencies or build step. The game itself has no playable build yet.
+# SCRAPFALL | Windows prototype 0.1
+[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.1.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
 
-Use the tabs to browse progress and sources. Expand roadmap and prototype rows for test criteria. Tab moves focus and Enter activates controls. No custom shortcuts. Progress is a snapshot maintained in index.html alongside the work log and [changelog](CHANGELOG.md). Refresh screenshots when changing views.
+Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and shoot Crawlers. Temporary primitive models, a flat arena and one mission. Construction, permanent progress and boss battles remain design studies.
+
+| Action | Keyboard and mouse | Controller (untested) |
+|---|---|---|
+| Deploy or resume | Enter | A |
+| Move / aim | WASD / mouse | Left / right stick |
+| Fire | Hold left click | RT |
+| Sprint / dash | Shift / Space | Left stick click / B |
+| Rotate / zoom | Q and E / wheel | Bumpers / D-pad up and down |
+| Pause / restart | Esc / R | Start / Y |
+
+## Development
+Import game/project.godot with Godot 4.5.1 and press F5. The level is built at runtime. For Windows exports install matching export templates, create build/ beside game/ and use Project → Export → Windows Desktop. Run the automated smoke test from the repository root with a graphical display using `godot --path game --fixed-fps 60 --quit-after 180 -- --verify`. It writes five screenshots to the project user data directory. Controller hardware still needs testing.
+
+## In-game captures
+
+![Deploy](screenshots/Deploy.png)
+Deployment and controls.
+
+![Basin](screenshots/Basin.png)
+Live arena, salvage and suit meters.
+
+![Paused](screenshots/Paused.png)
+Pause and resume.
+
+![Extracted](screenshots/Extracted.png)
+Successful extraction.
+
+![Defeat](screenshots/Defeat.png)
+Suit offline and retry.
 
 ## Dashboard tour
+Open index.html locally. Tab and Enter operate the controls. Progress is updated manually with each revision.
+
 ![Overview](screenshots/Overview.png)
 Planning and verified gameplay progress are tracked separately.
 
