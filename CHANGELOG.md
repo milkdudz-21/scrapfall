@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 — Enemy field guide
+
+Added four enemy concepts, selectable weak points, warning times, counters and rig tests. Gameplay remains in pre-production.
+
 ## 0.3.0 — Engineer
 
 Added the turnaround, three equipment studies, ten mounting points and Blender notes.

@@ -129,3 +129,29 @@ Build one flexible graphite undersuit and one skeleton. Fit the standard ivory k
 | 10 Drone bay | Top crossbar · launch upward above the handle, clear of the helmet. |
 
 Test each kit in idle, sprint, dash and two-handed aim. Rotate the camera through four quadrants. Check chin against collar, shoulder against cheek, wrist against grip, thigh against belt and pack against stowed gear. Inspect at gameplay zoom before detailing. The heavy cannon is a silhouette study, outside the first playable weapon list.
+
+## Enemy field guide
+[Concept plate](enemies.png) · Proposed first encounters for the ten-wave test. Keep earlier types in the mix as new ones appear. The red optic marks allegiance. Each weak point has a distinct shape and motion so color alone never carries a warning. Timings are initial tuning values.
+
+### 01 Scrapper — Melee · Wave 1
+Sprints on two legs. Both claws spread and the shoulder rings flare for 0.65 s before a straight lunge. Weak point — shoulder hinge. Dodge sideways. Hit either hinge during the windup to cancel the lunge. A miss leaves it exposed for 1 s.
+
+Rig test — Separate hip and claw pivots. Lock heading as claws open.
+
+### 02 Crawler — Swarm · Wave 2
+Fans out with the pack. All four legs fold and the cap pops up for 0.45 s before a short leap. Weak point — dorsal cap. Step out of the landing circle or hit the raised cap to ground it for 0.8 s.
+
+Rig test — Use four foot targets. Keep the raised cap visible from above.
+
+### 03 Sentinel — Ranged · Wave 5
+Plants three feet and sweeps a sight line for 1.2 s. The line stops tracking for the last 0.4 s before a single pulse. Weak point — side cell. Cross the locked line before the shot or hit the exposed cell during charging to force a 2 s cooldown.
+
+Rig test — Rotate the emitter independently of the planted base. Show the cell above the chassis rim.
+
+### 04 Saboteur — Factory attack · Wave 7
+Follows a powered belt to its junction. Striped jaws clamp down and the reel spins for 2 s before disabling one belt segment. Weak point — cable reel. Hit the spinning reel to release the jaws. If the belt stops, repair the marked segment to restart delivery.
+
+Rig test — Animate tracks, jaw hinges and reel independently. Preserve cargo on a stopped belt.
+
+### Encounter checks
+Test the four silhouettes at gameplay zoom in dust and in grayscale. Record which attack players anticipate before seeing damage. Check that a successful interrupt clears the pending attack exactly once, even across save and load. On wave 7, keep one safe route to the stopped belt and verify that both turrets resume without duplicating ammunition. If no powered belt exists, the Saboteur seeks a working machine and idles outside the base if none remains.

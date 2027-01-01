@@ -42,3 +42,18 @@ Standard armor from the front, side and rear.
 
 ![Kits](loadouts.png)
 Light scatter blaster, standard rifle and heavy plasma cannon studies on a shared character. AI concept art, pending 3D validation.
+
+## Enemy field guide
+Open Enemies and select a numbered marker or use the dropdown. The [clean concept plate](enemies.png) shows all four AI-generated designs.
+
+![Scrapper](screenshots/Scrapper.png)
+Scrapper · Melee · Wave 1. The selected marker identifies the shoulder hinge.
+
+![Crawler](screenshots/Crawler.png)
+Crawler · Swarm · Wave 2. The selected marker identifies the dorsal cap.
+
+![Sentinel](screenshots/Sentinel.png)
+Sentinel · Ranged · Wave 5. The selected marker identifies the side cell.
+
+![Saboteur](screenshots/Saboteur.png)
+Saboteur · Factory attack · Wave 7. The selected marker identifies the cable reel.
