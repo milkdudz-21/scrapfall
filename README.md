@@ -1,7 +1,7 @@
-# SCRAPFALL | Windows prototype 0.4.2
-[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.4.2). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
+# SCRAPFALL | Windows prototype 0.5.0
+[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.5.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
 
-Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and shoot Crawlers. The engineer and desert use Blender models. Crawlers and pickups are placeholders. The tracked machines are static scenery. Construction, permanent progress and boss battles remain design studies.
+Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and fight Crawlers and Scrappers. The engineer and desert use Blender models. Cell pickups are placeholders. The tracked machines are static scenery. Construction, permanent progress and boss battles remain design studies.
 
 | Action | Keyboard and mouse | Controller (untested) |
 |---|---|---|
@@ -117,7 +117,7 @@ Hydraulic slam · Front knee joints become vulnerable during recovery.
 Underground breach · Molten reactor becomes vulnerable during recovery.
 
 ## Art pipeline
-Open the five editable Blender 5.3.1 sources in art/. Engineer has separate Torso, Pack, Rifle, Muzzle, HipL/R and ShinL/R transforms. Preserve names and local pivots for the runtime motion script. The two legs use rigid joint animation, without skinning. Export glTF binary with modifiers applied and +Y up to the corresponding game/assets file. The sand material runs in Godot. The desert floor remains flat for collision.
+Open the seven editable Blender 5.3.1 sources in art/. Engineer has separate Torso, Pack, Rifle, Muzzle, HipL/R and ShinL/R transforms. Preserve names and local pivots for the runtime motion script. The two legs use rigid joint animation, without skinning. Export glTF binary with modifiers applied and +Y up to the corresponding game/assets file. The sand material runs in Godot. The desert floor remains flat for collision.
 
 To regenerate the original five models in a clean checkout use `blender --background --factory-startup --python art/build.py`. This overwrites the blend and GLB files, so commit manual edits first. No Blender installation is required for gameplay.
 
@@ -149,9 +149,33 @@ Dust lifted by a dash.
 Wind over the basin at maximum zoom distance.
 
 ## Sound
-Seven game clips using original effects and ambience recordings generated with Sound, edited and mixed in Godot. Wind follows gust strength, Crawler movement follows proximity, and footsteps follow travel. Enemy hits and destruction share a metallic burst because Crawlers die in one hit. Impacts on cover and damage to your suit use distinct pitches. Pickups, extraction and shutdown also have cues. No music.
+Seven game clips using original effects and ambience recordings generated with Sound, edited and mixed in Godot. Wind follows gust strength, Crawler movement follows proximity, and footsteps follow travel. Nonlethal hits use a shorter, brighter version of the destruction cue. Impacts on cover and damage to your suit use distinct pitches. Pickups, extraction and shutdown also have cues. No music.
 
 Press Esc then ↑ / ↓ to select Master, Ambience or Effects and ← / → to change by 5%. M toggles mute. Settings persist in user://audio.cfg. Run the stereo mix check with `godot --audio-driver Dummy --path game -- --audio-test`. It records only internal game output to user://mixcheck.wav.
 
 ![Mixer](screenshots/Audio.png)
 Audio tab with a heavy plasma single-shot preview, mixer settings and hit feedback. The stereo test includes a five-shot burst.
+
+## Combat
+Crawlers leap after 0.45 seconds. Scrappers spread their claws and rush after 0.65 seconds. Leave the locked circle or shoot during windup to stagger and deal two damage instead of one. Any body hit works. Localized weak points, Sentinel and Saboteur are planned.
+
+| Enemy | Health | Damage | Scrap |
+|---|---:|---:|---:|
+| Crawler | 2 | 15 | 1 |
+| Scrapper | 5 | 30 | 3 |
+
+The shell breaks at half health or less. Gold drops last 22 seconds and restore eight energy per unit up to the suit limit. Scrap counts only for this run and does not replace the five cyan cells.
+
+Run `godot --path game --fixed-fps 60 --quit-after 355 -- --combat-test` for the ambush, interrupt, destruction, pickup and pathfinding checks. Rebuild both enemy assets using `blender --background --factory-startup --python art/enemies.py` from the root. This overwrites the two enemy Blender and GLB files. Keep parts.py beside both generators.
+
+![Combat guide](screenshots/Combat.png)
+Dashboard with the live combat rules.
+
+![Warnings](screenshots/Ambush.png)
+Two target circles and the Scrapper charge line.
+
+![Break](screenshots/Break.png)
+A Scrapper with its shell knocked off.
+
+![Wreck](screenshots/Wreck.png)
+Scrap and fragments after a kill.

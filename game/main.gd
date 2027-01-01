@@ -200,7 +200,8 @@ func _ready():
    for j in 3:
     part(scrap,Vector3(j-1,1.36,0),Vector3(0.27,1.52,1.71),"b65934").rotation.x=0.35
    part(scrap,U*1.29,Vector3(3.4,0.31,1.4),DARK)
- crawler(Vector3(-2,0,-5))
+ prepare_paths()
+ crawler(Vector3(-2,0,-5),true)
  crawler(Vector3(6,0,2))
  var layer=CanvasLayer.new()
  add_child(layer)
@@ -209,17 +210,102 @@ func _ready():
  hud.draw.connect(draw_hud)
  camera()
 
-func crawler(pos):
- var bot=part(self,pos+U*0.53,Vector3(0.62,0.59,0.43),RED,1)
- part(bot,Vector3(0,0,-0.46),Vector3(0.41,0.32,0.19),"ff4214")
- for x in [-1,1]:
-  for z in [-1,1]:
-   part(bot,Vector3(0.59*x,-0.13,0.38*z),Vector3(0.14,0.9,0.19),DARK).rotation.z=x*0.65
- part(bot,U*0.32,Vector3(0.22,0.17,0.18),DARK,1)
- part(bot,U*0.44,Vector3(0.12,0.12,0.09),"ffde61",1)
- for side in [-1,1]:
-  part(bot,Vector3(side*0.41,0.17,0),Vector3(0.18,0.27,0.63),"762c24").rotation.z=side*0.34
+var paths=AStarGrid2D.new()
+var debris=[]
+var loot=[]
+var scrap_count=0
+var arrivals=0
+var fx_rng=RandomNumberGenerator.new()
+
+func prepare_paths():
+ paths.region=Rect2i(-37,-37,75,75)
+ paths.cell_size=Vector2(.5,.5)
+ paths.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+ paths.update()
+ for x in range(-37,38):
+  for z in range(-37,38):
+   if not passable(Vector3(x*.5,0,z*.5)): paths.set_point_solid(Vector2i(x,z))
+ fx_rng.seed=73
+
+func passable(p):
+ if maxf(abs(p.x),abs(p.z))>18.5: return false
+ for body in obstacles:
+  var offset=p-body.position
+  if abs(offset.x)<2 and abs(offset.z)<1.5: return false
+ return true
+
+func clear_lane(a,b):
+ for i in range(1,ceili(a.distance_to(b)*5)+1):
+  if not passable(a.move_toward(b,i*.2)): return false
+ return true
+
+func slide_bot(p,step):
+ var q=p+step
+ if passable(q): return q
+ q.z=p.z
+ if passable(q): return q
+ q=Vector3(p.x,0,p.z+step.z)
+ return q if passable(q) else p
+
+func next_turn(a,b):
+ var start=Vector2i(roundi(a.x*2),roundi(a.z*2))
+ var end=Vector2i(clampi(roundi(b.x*2),-37,37),clampi(roundi(b.z*2),-37,37))
+ var route=paths.get_point_path(start,end,true)
+ if route.size()<2: return a
+ var pt=route[1]
+ # Round corners only after the center reaches the clear grid edge.
+ if not clear_lane(a,Vector3(pt.x,0,pt.y)):
+  pt=route[0]
+ return Vector3(pt.x,0,pt.y)
+
+func crawler(pos,heavy=false):
+ var bot=preload("res://assets/hunter.gd").new()
+ add_child(bot)
+ bot.position=pos
+ bot.setup(place("Scrapper" if heavy else "Crawler",Vector3.ZERO,0,1.,bot),heavy)
  bots.append(bot)
+ return bot
+
+func scatter(p,count,metal):
+ for i in count:
+  var velocity=Vector3(fx_rng.randf_range(-1,1),fx_rng.randf_range(.2,1.4),fx_rng.randf_range(-1,1))*(3.2 if metal else 5.)
+  var obj=part(self,p,Vector3(.27,.12,.19) if metal else Vector3(.038,.038,.31),[RED,DARK,GOLD][i%3] if metal else "ffde61")
+  obj.look_at(p+velocity)
+  debris.append([obj,velocity,1.15 if metal else .2,metal])
+
+func salvage(p,amount):
+ var item=part(self,p+U*.29,Vector3(.26,.18,.26),GOLD,1)
+ part(item,U*.105,Vector3(.155,.052,.155),DARK,1)
+ part(item,U*.158,Vector3(.065,.067,.065),"ffde61",1)
+ loot.append([item,amount,22.])
+
+func update_fx(dt,p):
+ for bit in debris.duplicate():
+  var obj=bit[0]
+  bit[1].y-=14*dt
+  obj.position+=bit[1]*dt
+  if bit[3]: obj.rotate_x(dt*8)
+  if obj.position.y<.09:
+   obj.position.y=.09
+   bit[1].y=abs(bit[1].y)*.36
+   bit[1]*=.72
+  bit[2]-=dt
+  obj.scale=Vector3.ONE*clampf(bit[2]*8,.01,1)
+  if bit[2]<=0:
+   obj.queue_free()
+   debris.erase(bit)
+ for drop in loot.duplicate():
+  var obj=drop[0]
+  drop[2]-=dt
+  obj.rotate_y(dt*3)
+  if obj.position.distance_to(p)<1.6:
+   scrap_count+=drop[1]
+   energy=minf(100,energy+drop[1]*8)
+   mix.cue("pickup",-17.,1.55)
+   drop[2]=0
+  if drop[2]<=0:
+   obj.queue_free()
+   loot.erase(drop)
 
 func camera():
  var center=player.position+U*0.7
@@ -270,16 +356,23 @@ func fire():
  if hit: end=hit.position
  var victim=null
  for b in bots:
-  var v=b.position-start
+  var v=b.position+U*.7-start
   var along=v.dot(aim)
-  if along>0 and along<start.distance_to(end) and (v-aim*along).length()<0.88:
+  if (along>0 or v.length()<.55) and along<start.distance_to(end) and (v-aim*along).length()<(1.04 if b.heavy else .86):
    end=start+aim*along
    victim=b
  if victim:
-  bots.erase(victim)
-  victim.queue_free()
-  kills+=1
-  mix.cue("blast",-10.0)
+  end=victim.position+U*victim.chassis.position.y
+  scatter(end,10,false)
+  if victim.hit():
+   scatter(end,12,true)
+   salvage(victim.position,3 if victim.heavy else 1)
+   bots.erase(victim)
+   victim.queue_free()
+   kills+=1
+   mix.cue("blast",-10.0)
+  else:
+   mix.cue("blast",-14.0,1.32)
  elif hit:
   mix.cue("blast",-17.0,1.6)
  var muzzle=muzzle_node.global_position
@@ -292,6 +385,7 @@ func _physics_process(dt):
  mix.ambience(weather.strength,state)
  if audio_test: verify_audio(dt)
  if test: verify()
+ if combat_test: verify_combat()
  if wind_test: verify_wind()
  if state!="": return
  elapsed+=dt
@@ -356,24 +450,19 @@ func _physics_process(dt):
   get_tree().create_timer(.34).timeout.connect(win_cue)
   hud.queue_redraw()
   return
+ update_fx(dt,p)
  if spawn<=0 and bots.size()<12:
   spawn=2.6
   var pos=(p+Vector3.RIGHT.rotated(U,randf()*TAU)*10).clamp(Vector3(-17,0,-17),Vector3(17,0,17))
-  if p.distance_to(pos)>5: crawler(pos)
+  if p.distance_to(pos)>5 and passable(pos):
+   arrivals+=1
+   crawler(pos,arrivals%3==0)
+  else: spawn=.35
  var nearest_bot=100.0
  for bot in bots:
   nearest_bot=minf(nearest_bot,bot.position.distance_to(p))
-  var goal=p+U*0.53
-  var dir=bot.position.direction_to(goal)
-  bot.position+=dir*dt*2.05
-  if dir.length()>0.01: bot.look_at(goal)
-  for b in obstacles:
-   var v=bot.position-b.position
-   if abs(v.x)<2 and abs(v.z)<1.5:
-    if 2-abs(v.x)<1.5-abs(v.z): bot.position.x=b.position.x+sign(v.x)*2
-    else: bot.position.z=b.position.z+sign(v.z)*1.5
-  if bot.position.distance_to(goal)<1.05 and immune<=0 and dash<=0:
-   hp-=20
+  if bot.tick(dt,self,p) and immune<=0 and dash<=0:
+   hp=maxi(0,hp-(30 if bot.heavy else 15))
    mix.cue("blast",-10.0,.82)
    immune=0.85
    if hp<=0:
@@ -402,13 +491,16 @@ func draw_hud():
   hud.draw_rect(Rect2(115,y-7,168*[hp,energy][i]/100.0,10),[gold,cyan][i])
  if mix.muted or mix.levels[0]==0: label_at(Vector2(1110,48),"MUTED  /  M",18,gold)
  if state=="":
+  for bot in bots: bot.indicators(hud,cam)
+  hud.draw_rect(Rect2(24,104,176,32),ink)
+  label_at(Vector2(42,126),"SCRAP   +%d" % scrap_count,16,gold)
   var focus=beacon
   var nearest=1000
   for c in cells:
    if c.position.distance_to(player.position)<nearest:
     nearest=c.position.distance_to(player.position)
     focus=c.position
-  var loc=cam.unproject_position(focus+U).clamp(Vector2(55,125),Vector2(1225,590))
+  var loc=cam.unproject_position(focus+U).clamp(Vector2(55,169),Vector2(1225,590))
   hud.draw_circle(loc,10,Color.BLACK)
   hud.draw_circle(loc,7,cyan,false,3)
   label_at(loc+Vector2(-22,-17),"HOME" if cells.is_empty() else str(roundi(nearest))+" m",16)
@@ -420,7 +512,7 @@ func draw_hud():
  hud.draw_rect(Rect2(0,0,1280,720),Color("09121d55"))
  hud.draw_rect(Rect2(345,172,590,376),ink)
  hud.draw_rect(Rect2(345,172,590,5),gold)
- label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.4.2",18,gold)
+ label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.5",18,gold)
  label_at(Vector2(380,289),state.to_upper(),44)
  label_at(Vector2(382,329),"Collect five cyan cells and return to the landing ring.",19,cyan)
  label_at(Vector2(382,376),"WASD   Move       Shift   Sprint       Space   Dash",18)
@@ -527,8 +619,12 @@ func verify():
   check(state=="Extracted")
   state=""
   player.position=Vector3.ZERO
-  crawler(Vector3(0.4,0,0))
-  hp=20
+  var attacker=crawler(Vector3(.4,0,0))
+  attacker.phase="strike"
+  attacker.timer=.02
+  attacker.origin=attacker.position
+  attacker.target=player.position
+  hp=15
  if frame==49:
   check(state=="Suit offline")
   state=""
@@ -564,10 +660,13 @@ func verify():
   aim=Vector3.RIGHT
   crawler(Vector3(3,0,0))
   fire()
+  fire()
   check(kills>0)
   if frame<0: return
   print("MOVEMENT COLLISION CAMERA COMBAT OK")
   for shot in shots: shot[0].queue_free()
+  for bit in debris: bit[0].queue_free()
+  for drop in loot: drop[0].queue_free()
   state="inspect"
   for pair in legs:
    pair[0].rotation.x=0
@@ -640,4 +739,51 @@ func finish_check():
  get_tree().quit()
 
 
+
+
+var combat_test=OS.get_cmdline_user_args().has("--combat-test")
+func verify_combat():
+ frame+=1
+ if frame==1:
+  state=""
+  pad=true
+  aim=Vector3.RIGHT
+  angle=0
+  zoom=7
+  spawn=90
+  cells[0].position.x=12
+  player.position=Vector3(0,0,-1)
+  bots[0].position=Vector3(3,0,-1)
+  bots[1].position=Vector3(-2.55,0,-1.9)
+  angle=-.49
+ if frame==18:
+  check(bots[0].phase=="windup" and bots[1].phase=="windup")
+  get_viewport().get_texture().get_image().save_png("user://Ambush.png")
+  fire()
+  check(bots[0].health==3 and bots[0].phase=="recover")
+ if frame==24:
+  fire()
+  check(not bots[0].shell.visible)
+ if frame==31:
+  get_viewport().get_texture().get_image().save_png("user://Break.png")
+ if frame==52:
+  check(hp==85)
+  fire()
+  fire()
+  check(kills==1 and loot.size()==1)
+ if frame==63:
+  get_viewport().get_texture().get_image().save_png("user://Wreck.png")
+  player.position=Vector3(3,0,-1)
+  energy=20
+ if frame==66:
+  check(scrap_count==3 and energy>=44)
+  bots[0].queue_free()
+  bots.clear()
+  player.position=Vector3(-5,0,4)
+  crawler(Vector3(-5,0,-2),true)
+ if frame==298:
+  check(hp==55)
+  if frame>0:
+   print("INTERRUPT ARMOR LEAP SALVAGE PATH RUSH OK")
+   finish_check()
 
