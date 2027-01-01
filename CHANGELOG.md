@@ -1,5 +1,9 @@
 # Changelog
 
+## Game 0.2.0 / Dashboard 0.8.0
+
+Added editable Blender sources, runtime GLBs, sand shader, walking joints, torso movement, rifle recoil, a closer camera and the Compare tab. The five-cell route and extraction rules are unchanged.
+
 ## Game 0.1.0 / Dashboard 0.7.0
 
 First playable Windows field test. Added the Godot project, camera, movement, combat, salvage, extraction, retry and gameplay captures.

@@ -14,9 +14,25 @@ var obstacles=[]
 var cells=[]
 var bots=[]
 var legs=[]
+var torso:Node3D
+var muzzle_node:Node3D
+var gun:Node3D
+var rig:Node3D
+var kick=0.0
+var scenery={}
+func place(asset:String,pos:Vector3,yaw=0.0,factor=1.0,parent=self):
+ if not scenery.has(asset):
+  scenery[asset]=load("res://assets/"+asset+".glb")
+ var obj=scenery[asset].instantiate()
+ parent.add_child(obj)
+ obj.position=pos
+ obj.rotation.y=yaw
+ obj.scale=Vector3.ONE*factor
+ return obj
+
 var beacon=Vector3(0,0,3)
 var angle=0.55
-var zoom=15.0
+var zoom=9.8
 var energy=100.0
 var hp=100
 var dash=0.0
@@ -88,42 +104,62 @@ func _ready():
  env.background_mode=Environment.BG_COLOR
  env.background_color=Color("e8b184")
  env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
- env.ambient_light_color=Color("c9d7ff")
- env.ambient_light_energy=0.62
+ env.ambient_light_color=Color("a4adf9")
+ env.ambient_light_energy=0.54
+ env.ssao_enabled=true
+ env.ssao_radius=1.3
+ env.ssao_intensity=3
+ env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+ env.tonemap_exposure=0.91
+ env.tonemap_white=4.0
  env.glow_enabled=true
  env.glow_intensity=0.45
  sky.environment=env
  add_child(sky)
  var sun=DirectionalLight3D.new()
  add_child(sun)
- sun.rotation_degrees=Vector3(-46,-38,0)
+ sun.rotation_degrees=Vector3(-34,48,0)
  sun.light_color=Color("ffdfab")
- sun.light_energy=1.55
+ sun.light_energy=1.58
  sun.shadow_enabled=true
- sun.directional_shadow_max_distance=75
+ sun.shadow_blur=0.65
+ sun.shadow_normal_bias=0.5
+ sun.directional_shadow_max_distance=50
  add_child(cam)
  cam.projection=Camera3D.PROJECTION_ORTHOGONAL
  cam.current=true
- part(self,-U*0.15,Vector3(140,0.3,140),"cc774b")
- for i in 850:
-  var q=Vector3(randf_range(-31,31),0,randf_range(-31,31))
-  var r=randf_range(0.04,0.43)
-  part(self,q,Vector3(r,r*0.37,r*0.69),["a44f37","e59961","c26a42"].pick_random(),1)
+ var sand=part(self,-U*0.15,Vector3(140,0.3,140),"cc774b")
+ var surface=ShaderMaterial.new()
+ surface.shader=load("res://assets/sand.gdshader")
+ sand.material_override=surface
+ for i in 250:
+  var point=Vector3(randf_range(-21,21),0,randf_range(-21,21))
+  if point.distance_to(beacon)>2.4 and point.length()>1.6:
+   place("Talus",point,randf()*TAU,randf_range(0.2,1.02))
  for i in 4:
   var dir=Vector3.RIGHT.rotated(U,i*PI/2)
   block(dir*20,Vector3(2,1,42) if i%2==0 else Vector3(42,1,2),"95402e")
-  for j in 18:
-   var p=dir*21+dir.cross(U)*(j*2.4-20)
-   for k in 3:
-    part(self,p+dir*k*1.4+U*k*0.85,Vector3(randf_range(2,3),randf_range(1.5,3),1.7),["913d2a","af5032","d47a4a"][k],1)
+  for j in 12:
+   var p=dir*21+dir.cross(U)*(j*3.8-21)
+   place("Mesa",p,randf()*TAU,randf_range(1.1,1.5))
+   place("Mesa",p+dir*5,randf()*TAU,2.7)
  for p in [Vector3(-5,0,1),Vector3(6,0,-4),Vector3(7,0,8),Vector3(-10,0,-9),Vector3(-8,0,10),Vector3(1,0,-12)]:
   var base=block(p,Vector3(3,1.45,2),DARK)
-  part(base,U*1.4,Vector3(3.15,0.36,2.1),GOLD)
-  for x in [-1.2,1.2]:
-   part(base,Vector3(x,0.8,0),Vector3(0.24,1.62,2.17),"68372d")
-  for j in 4:
-   part(base,Vector3(j*0.39-0.6,1.61,0),Vector3(0.22,0.09,1.34),DARK)
-  part(base,Vector3(0,1,1.02),Vector3(1,0.13,0.06),ICE)
+  base.get_child(1).hide()
+  for i in [-1,1]:
+   place("Talus",p+Vector3(i*1.47,0,.81),i,1.23)
+  if p.x==-5 or p.z==8 or p.x==-10:
+   place("Salvager",p)
+  else:
+   place("Mesa",p-Vector3(.4,.19,0),.24,.63)
+   for n in 3:
+    place("Rib",p+Vector3(-0.85,0,n*.72-.72),0,1.12)
+   place("Talus",p+Vector3(1,0,0),1.6,1.9)
+ for i in 12:
+  var a=i*TAU/12
+  var marker=beacon+Vector3.RIGHT.rotated(U,a)*1.88
+  part(self,marker+U*.106,Vector3(.33,.1,.68),DARK).rotation.y=a
+  part(self,marker+U*.168,Vector3(.16,.04,.36),GOLD if i%3 else ICE).rotation.y=a
  for i in 3:
   part(self,beacon+U*(0.03+i*0.055),Vector3(1.95-i*0.23,0.08,1.95-i*0.23),[DARK,ICE,DARK][i],1)
  for i in 8:
@@ -139,21 +175,12 @@ func _ready():
  player.motion_mode=CharacterBody3D.MOTION_MODE_FLOATING
  collision(player,U,Vector3(0.8,2,0.8))
  player.add_child(suit)
- part(suit,U*1.14,Vector3(0.77,0.78,0.56),WHITE)
- part(suit,U*1.65,Vector3(0.36,0.48,0.36),DARK,1)
- part(suit,U*1.94,Vector3(0.4,0.33,0.31),GOLD,1)
- part(suit,Vector3(0,1.74,-0.31),Vector3(0.52,0.15,0.18),ICE)
- part(suit,Vector3(0,1.32,0.38),Vector3(0.68,0.95,0.42),DARK)
- for i in 3:
-  part(suit,Vector3(0,1.08+i*0.24,0.6),Vector3(0.51,0.15,0.1),ICE)
- for x in [-1,1]:
-  part(suit,Vector3(x*0.48,1.38,-0.06),Vector3(0.4,0.46,0.55),WHITE).rotation.z=-x*0.22
-  part(suit,Vector3(x*0.44,1.12,-0.36),Vector3(0.29,0.32,0.69),DARK)
-  var boot=part(suit,Vector3(x*0.24,0.46,0),Vector3(0.36,0.68,0.36),WHITE)
-  legs.append(boot)
-  part(boot,Vector3(0,-0.29,-0.07),Vector3(0.42,0.29,0.57),DARK)
- part(suit,Vector3(0.29,1.26,-0.86),Vector3(0.32,0.33,1.06),GOLD)
- part(suit,Vector3(0.29,1.26,-1.49),Vector3(0.19,0.22,0.48),DARK)
+ rig=place("Engineer",Vector3.ZERO,0,1.0,suit)
+ torso=rig.find_child("Torso",true,false)
+ gun=rig.find_child("Rifle",true,false)
+ muzzle_node=rig.find_child("Muzzle",true,false)
+ for suffix in ["L","R"]:
+  legs.append([rig.find_child("Hip"+suffix,true,false),rig.find_child("Shin"+suffix,true,false)])
  for x in [-1,1]:
   for z in [-1,1]:
    var scrap=block(Vector3(12*x,0,12*z),Vector3(3,0.9,2),"803d28")
@@ -183,7 +210,7 @@ func crawler(pos):
 
 func camera():
  var center=player.position+U*0.7
- cam.position=center+Vector3(0,24,23).rotated(U,angle)
+ cam.position=center+Vector3(0,19,25).rotated(U,angle)
  cam.look_at(center)
  cam.size=zoom
 
@@ -210,8 +237,8 @@ func _input(e):
    energy-=28
    momentum=player.velocity.normalized() if player.velocity.length()>0 else aim
  if e is InputEventMouseButton and e.button_index in [4,5]:
-  zoom=clamp(zoom+(-2 if e.button_index==4 else 2),11,25)
- if btn in [11,12]: zoom=clamp(zoom+(-2 if btn==11 else 2),11,25)
+  zoom=clamp(zoom+(-2 if e.button_index==4 else 2),4,23)
+ if btn in [11,12]: zoom=clamp(zoom+(-2 if btn==11 else 2),4,23)
  camera()
  hud.queue_redraw()
 
@@ -233,7 +260,8 @@ func fire():
   bots.erase(victim)
   victim.queue_free()
   kills+=1
- var muzzle=suit.to_global(Vector3(0.29,1.26,-1.5))
+ var muzzle=muzzle_node.global_position
+ kick=0.11
  var tracer=part(self,(muzzle+end)/2,Vector3(0.055,0.055,muzzle.distance_to(end)),"ffde61")
  if muzzle.distance_to(end)>0.01: tracer.look_at(end)
  shots.append([tracer,0.07])
@@ -259,8 +287,16 @@ func _physics_process(dt):
   dash-=dt
  player.move_and_slide()
  var p=player.position
- walk+=dt*player.velocity.length()*2
- for j in 2: legs[j].position.z=sin(walk+j*PI)*0.2 if move.length()>0 else 0.0
+ var stride=minf(player.velocity.length()/5.0,1.0)
+ walk+=dt*minf(player.velocity.length(),8)*2.5
+ for j in 2:
+  var cycle=walk+j*PI
+  legs[j][0].rotation.x=(sin(cycle)*0.49+0.12)*stride
+  legs[j][1].rotation.x=-maxf(0,cos(cycle))*stride*0.72
+ torso.position.y=abs(sin(walk))*stride*.048+sin(elapsed*3)*.012
+ torso.rotation.x=-.12 if dash>0 else -.035*stride
+ kick=move_toward(kick,0,dt)
+ gun.position.z=-.68+kick
  camera()
  var right=Vector2(Input.get_joy_axis(0,2),Input.get_joy_axis(0,3))
  if pad:
@@ -314,6 +350,7 @@ func label_at(pos,txt,size=18,color=Color.WHITE):
  hud.draw_string(ThemeDB.fallback_font,pos,txt,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
 
 func draw_hud():
+ if state=="inspect": return
  var ink=Color("10191fed")
  var cyan=Color(ICE)
  var gold=Color("ffb044")
@@ -360,8 +397,27 @@ func verify():
   var title=["Deploy","Basin","Paused","Extracted","Defeat"][int((frame-8)/10)]
   get_viewport().get_texture().get_image().save_png("user://"+title+".png")
   print(title," ",ProjectSettings.globalize_path("user://"))
- if frame==9: state=""
+ if frame==9:
+  state=""
+  pad=true
+  aim=Vector3(0.95,0,0.35).normalized()
  if frame==19: state="Paused"
+ if frame==78:
+  zoom=4
+  angle=0.5
+  suit.rotation.y=PI+1.0
+  camera()
+ if frame==82 or frame==87:
+  get_viewport().get_texture().get_image().save_png("user://"+("Front" if frame==82 else "Rear")+".png")
+ if frame==83: suit.rotation.y=1.1
+ if frame==88:
+  player.position=Vector3(-13,0,-15)
+  zoom=12
+  angle=0.25
+  camera()
+ if frame==92:
+  get_viewport().get_texture().get_image().save_png("user://Canyon.png")
+  get_tree().quit()
  if frame==29:
   state=""
   for c in cells: c.position=beacon+U
@@ -410,7 +466,12 @@ func verify():
   check(kills>0)
   if frame<0: return
   print("MOVEMENT COLLISION CAMERA COMBAT OK")
-  get_tree().quit()
+  for shot in shots: shot[0].queue_free()
+  state="inspect"
+  for pair in legs:
+   pair[0].rotation.x=0
+   pair[1].rotation.x=0
+  hud.queue_redraw()
 
 func check(ok):
  if not ok:

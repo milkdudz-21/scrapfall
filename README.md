@@ -1,7 +1,7 @@
-# SCRAPFALL | Windows prototype 0.1
-[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.1.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
+# SCRAPFALL | Windows prototype 0.2
+[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.2.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
 
-Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and shoot Crawlers. Temporary primitive models, a flat arena and one mission. Construction, permanent progress and boss battles remain design studies.
+Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and shoot Crawlers. The engineer and desert use Blender models. Crawlers and pickups are placeholders. The tracked machines are static scenery. Construction, permanent progress and boss battles remain design studies.
 
 | Action | Keyboard and mouse | Controller (untested) |
 |---|---|---|
@@ -13,7 +13,7 @@ Collect the five cyan cells and return to the landing ring. Each cell restores u
 | Pause / restart | Esc / R | Start / Y |
 
 ## Development
-Import game/project.godot with Godot 4.5.1 and press F5. The level is built at runtime. For Windows exports install matching export templates, create build/ beside game/ and use Project → Export → Windows Desktop. Run the automated smoke test from the repository root with a graphical display using `godot --path game --fixed-fps 60 --quit-after 180 -- --verify`. It writes five screenshots to the project user data directory. Controller hardware still needs testing.
+Import game/project.godot with Godot 4.5.1 and press F5. The level is built at runtime. For Windows exports install matching export templates, create build/ beside game/ and use Project → Export → Windows Desktop. Run the automated smoke test from the repository root with a graphical display using `godot --path game --fixed-fps 60 --quit-after 180 -- --verify`. It writes eight screenshots to the project user data directory. Controller hardware still needs testing.
 
 ## In-game captures
 
@@ -115,3 +115,20 @@ Hydraulic slam · Front knee joints become vulnerable during recovery.
 
 ![Underground breach](screenshots/Breach.png)
 Underground breach · Molten reactor becomes vulnerable during recovery.
+
+## Art pipeline
+Open the five editable Blender 5.3.1 sources in art/. Engineer has separate Torso, Pack, Rifle, Muzzle, HipL/R and ShinL/R transforms. Preserve names and local pivots for the runtime motion script. The two legs use rigid joint animation, without skinning. Export glTF binary with modifiers applied and +Y up to the corresponding game/assets file. The sand material runs in Godot. The desert floor remains flat for collision.
+
+To regenerate the original five models in a clean checkout use `blender --background --factory-startup --python art/build.py`. This overwrites the blend and GLB files, so commit manual edits first. No Blender installation is required for gameplay.
+
+![Comparison](screenshots/Compare.png)
+Compare shows the old build, new build and approved concept art.
+
+![Front](screenshots/Front.png)
+Engineer and rifle at close zoom in Godot.
+
+![Rear](screenshots/Rear.png)
+The cyan reactor identifies the engineer from behind.
+
+![Canyon](screenshots/Canyon.png)
+A rock wall and scattered debris at the outer boundary.
