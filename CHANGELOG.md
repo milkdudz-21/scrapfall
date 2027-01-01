@@ -1,5 +1,9 @@
 # Changelog
 
+## Game 0.4.0 / Dashboard 0.10.0
+
+Added wind and reactor loops, footsteps, Crawler movement, rifle and impact sounds, salvage and end-state cues, persistent volume controls and stereo capture test.
+
 ## Game 0.3.0 / Dashboard 0.9.0
 
 Added windblown dust, airborne sand, sprint and dash plumes, alternating tread marks, weather verification and a dashboard gallery. Zoom behavior unchanged.

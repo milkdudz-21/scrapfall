@@ -49,6 +49,11 @@ var shots=[]
 var walk=0.0
 var test=OS.get_cmdline_user_args().has("--verify")
 var frame=0
+var mix=preload("res://assets/mix.gd").new()
+var audio_test=OS.get_cmdline_user_args().has("--audio-test")
+var recorder=AudioEffectCapture.new()
+var audio_time=0.0
+var test_events=0
 var weather=preload("res://assets/weather.gd").new()
 var wind_test=OS.get_cmdline_user_args().has("--wind-test")
 
@@ -99,6 +104,11 @@ func block(p,size,col):
 func _ready():
  seed(264)
  add_child(weather)
+ add_child(mix)
+ if audio_test:
+  recorder.buffer_length=32.0
+  AudioServer.add_bus_effect(0,recorder)
+
  if test:
   var license_file=FileAccess.open("user://Godot.txt",FileAccess.WRITE)
   license_file.store_string(Engine.get_license_text())
@@ -225,6 +235,10 @@ func _input(e):
  if not e.is_pressed(): return
  var key=e.keycode if e is InputEventKey else 0
  var btn=e.button_index if e is InputEventJoypadButton else -1
+ if key==KEY_M or (state!="" and key in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT]):
+  mix.adjust(key)
+  hud.queue_redraw()
+  return
  if key==KEY_R or btn==3:
   get_tree().reload_current_scene()
   return
@@ -236,6 +250,7 @@ func _input(e):
  elif key==KEY_E or btn==10: angle+=PI/4
  elif key==KEY_SPACE or btn==1:
   if energy>=28 and dash<=0 and state=="":
+   mix.cue("step",-10.0,.75)
    dash=0.16
    energy-=28
    momentum=player.velocity.normalized() if player.velocity.length()>0 else aim
@@ -246,6 +261,7 @@ func _input(e):
  hud.queue_redraw()
 
 func fire():
+ mix.cue("shot",-10.5,mix.rng.randf_range(.96,1.04))
  var start=player.position+U*0.7
  var end=start+aim*19
  var ray=PhysicsRayQueryParameters3D.create(start,end)
@@ -263,6 +279,9 @@ func fire():
   bots.erase(victim)
   victim.queue_free()
   kills+=1
+  mix.cue("blast",-10.0)
+ elif hit:
+  mix.cue("blast",-17.0,1.6)
  var muzzle=muzzle_node.global_position
  kick=0.11
  var tracer=part(self,(muzzle+end)/2,Vector3(0.055,0.055,muzzle.distance_to(end)),"ffde61")
@@ -270,6 +289,8 @@ func fire():
  shots.append([tracer,0.07])
 
 func _physics_process(dt):
+ mix.ambience(weather.strength,state)
+ if audio_test: verify_audio(dt)
  if test: verify()
  if wind_test: verify_wind()
  if state!="": return
@@ -325,18 +346,23 @@ func _physics_process(dt):
   cell.position.y=0.86+sin(elapsed*3+cell.position.x)*0.12
   cell.rotate_y(dt)
   if (cell.position-p).length()<1.6:
+   mix.cue("pickup",-12.0,1.0+(5-cells.size())*.06)
    cells.erase(cell)
    cell.queue_free()
    hp=min(hp+10,100)
  if cells.is_empty() and p.distance_to(beacon)<1.9:
   state="Extracted"
+  mix.cue("pickup",-9.0,.8)
+  get_tree().create_timer(.34).timeout.connect(win_cue)
   hud.queue_redraw()
   return
  if spawn<=0 and bots.size()<12:
   spawn=2.6
   var pos=(p+Vector3.RIGHT.rotated(U,randf()*TAU)*10).clamp(Vector3(-17,0,-17),Vector3(17,0,17))
   if p.distance_to(pos)>5: crawler(pos)
+ var nearest_bot=100.0
  for bot in bots:
+  nearest_bot=minf(nearest_bot,bot.position.distance_to(p))
   var goal=p+U*0.53
   var dir=bot.position.direction_to(goal)
   bot.position+=dir*dt*2.05
@@ -348,8 +374,12 @@ func _physics_process(dt):
     else: bot.position.z=b.position.z+sign(v.z)*1.5
   if bot.position.distance_to(goal)<1.05 and immune<=0 and dash<=0:
    hp-=20
+   mix.cue("blast",-10.0,.82)
    immune=0.85
-   if hp<=0: state="Suit offline"
+   if hp<=0:
+    state="Suit offline"
+    mix.cue("reactor",-11.0,.58)
+ mix.movement(dt,player.position.distance_to(previous),nearest_bot)
  hud.queue_redraw()
 
 func label_at(pos,txt,size=18,color=Color.WHITE):
@@ -370,6 +400,7 @@ func draw_hud():
   label_at(Vector2(38,y+5),["HULL","ENERGY"][i],14)
   hud.draw_rect(Rect2(115,y-7,168,10),Color("34424a"))
   hud.draw_rect(Rect2(115,y-7,168*[hp,energy][i]/100.0,10),[gold,cyan][i])
+ if mix.muted or mix.levels[0]==0: label_at(Vector2(1110,48),"MUTED  /  M",18,gold)
  if state=="":
   var focus=beacon
   var nearest=1000
@@ -389,13 +420,72 @@ func draw_hud():
  hud.draw_rect(Rect2(0,0,1280,720),Color("09121d55"))
  hud.draw_rect(Rect2(345,172,590,376),ink)
  hud.draw_rect(Rect2(345,172,590,5),gold)
- label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.1",18,gold)
+ label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.4",18,gold)
  label_at(Vector2(380,289),state.to_upper(),44)
  label_at(Vector2(382,329),"Collect five cyan cells and return to the landing ring.",19,cyan)
  label_at(Vector2(382,376),"WASD   Move       Shift   Sprint       Space   Dash",18)
  label_at(Vector2(382,410),"Mouse   Aim / fire       Q E   Rotate       Wheel   Zoom",18)
  label_at(Vector2(382,444),"Esc   Pause       R   Restart",18)
  label_at(Vector2(382,508),"ENTER  /  A     CONTINUE" if state in ["Deploy","Paused"] else "R  /  Y     RETRY",21,gold)
+
+ hud.draw_rect(Rect2(345,557,590,135),ink)
+ label_at(Vector2(370,582),"AUDIO    ↑ ↓  Select     ← →  Adjust     M  Mute",16,gold)
+ for i in 3:
+  var y=610+i*29
+  var tint=cyan if i==mix.selected else Color.WHITE
+  label_at(Vector2(370,y),("> " if i==mix.selected else "   ")+mix.NAMES[i],16,tint)
+  hud.draw_rect(Rect2(510,y-10,318,8),Color("34424a"))
+  hud.draw_rect(Rect2(510,y-10,3.18*mix.levels[i],8),tint)
+  label_at(Vector2(846,y),str(mix.levels[i])+"%",16,tint)
+
+func win_cue():
+ if state=="Extracted": mix.cue("pickup",-10.0,1.35)
+
+func verify_audio(dt):
+ audio_time+=dt
+ if audio_time<test_events*.8: return
+ match test_events:
+  0:
+   mix.adjust(KEY_M)
+   check(AudioServer.is_bus_mute(0))
+   mix.adjust(KEY_M)
+   mix.adjust(KEY_DOWN)
+   mix.adjust(KEY_RIGHT)
+   check(mix.levels[1]==70)
+   state=""
+   immune=20
+   pad=true
+   angle=0
+   key_test(KEY_D,true)
+  1: key_test(KEY_D,false)
+  2: fire()
+  3: mix.cue("blast",-10.0)
+  4: mix.cue("pickup",-12.0)
+  5:
+   state="Extracted"
+   win_cue()
+  7:
+
+   var samples=recorder.get_buffer(recorder.get_frames_available())
+   var bytes=PackedByteArray()
+   bytes.resize(samples.size()*4)
+   var peak=0.0
+   for i in samples.size():
+    peak=maxf(peak,maxf(absf(samples[i].x),absf(samples[i].y)))
+    bytes.encode_s16(i*4,clampi(int(samples[i].x*32767),-32768,32767))
+    bytes.encode_s16(i*4+2,clampi(int(samples[i].y*32767),-32768,32767))
+   check(peak>0.005 and peak<1.0)
+   var recording=AudioStreamWAV.new()
+   recording.format=AudioStreamWAV.FORMAT_16_BITS
+   recording.stereo=true
+   recording.mix_rate=AudioServer.get_mix_rate()
+   recording.data=bytes
+   check(recording.data.size()>100000)
+   recording.save_to_wav("user://mixcheck.wav")
+   print("MUTE LEVEL RECORD OK")
+   AudioServer.remove_bus_effect(0,0)
+   finish_check()
+ test_events+=1
 
 func verify():
  frame+=1
@@ -407,7 +497,9 @@ func verify():
   state=""
   pad=true
   aim=Vector3(0.95,0,0.35).normalized()
- if frame==19: state="Paused"
+ if frame==19:
+  state="Paused"
+  hud.queue_redraw()
  if frame==78:
   zoom=4
   angle=0.5
@@ -423,7 +515,7 @@ func verify():
   camera()
  if frame==92:
   get_viewport().get_texture().get_image().save_png("user://Canyon.png")
-  get_tree().quit()
+  finish_check()
  if frame==29:
   state=""
   for c in cells: c.position=beacon+U
@@ -530,5 +622,17 @@ func verify_wind():
   for item in weather.tracks: check(not item[0].visible)
   if frame>0:
    print("TRACKS WIND PAUSE FADE OK")
-   get_tree().quit()
+   finish_check()
+
+
+
+
+
+
+func finish_check():
+ set_physics_process(false)
+ for v in mix.loops+mix.voices:
+  v.stop()
+ await get_tree().create_timer(.16).timeout
+ get_tree().quit()
 
