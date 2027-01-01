@@ -1,5 +1,6 @@
 extends Node3D
 
+var defense=null
 var heavy=false
 var health=2
 var capacity=2
@@ -63,7 +64,7 @@ func tick(dt,arena,p):
  var attack=false
  var lift=0.0
  if phase=="hunt":
-  var direct=arena.clear_lane(position,p.move_toward(position,.32)) if dist<=4.5 else arena.clear_lane(position,p)
+  var direct=arena.clear_lane(position,p.move_toward(position,.55 if defense!=null else .32)) if dist<=4.5 else arena.clear_lane(position,p)
   if direct and dist<=(4.5 if heavy else 3.0):
    phase="windup"
    timer=.65 if heavy else .45
@@ -132,4 +133,5 @@ func indicators(hud,cam):
  hud.draw_polyline(ring,Color("ffe18d"),2,true)
  if heavy:
   hud.draw_dashed_line(cam.unproject_position(origin),cam.unproject_position(target),Color("ffc55e"),4,9)
+
 

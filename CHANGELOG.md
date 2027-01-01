@@ -1,5 +1,9 @@
 # Changelog
 
+## Game 0.7.0 / Dashboard 0.13.0
+
+Added grid construction, rotating turrets, walls, structure targeting, damage, repair and partial refunds. Added Blender sources, a Building dashboard tab and a Windows construction test.
+
 ## Game 0.6.0 / Dashboard 0.12.0
 
 Added a paused workbench, scrap, circuits, plating, pickup feedback, five recipes, visible equipment, weapon switching and crafting tests.

@@ -201,6 +201,8 @@ func _ready():
    for j in 3:
     part(scrap,Vector3(j-1,1.36,0),Vector3(0.27,1.52,1.71),"b65934").rotation.x=0.35
    part(scrap,U*1.29,Vector3(3.4,0.31,1.4),DARK)
+ builder.mount(self)
+ fx_rng.seed=73
  prepare_paths()
  crawler(Vector3(-2,0,-5),true)
  crawler(Vector3(6,0,2))
@@ -211,6 +213,8 @@ func _ready():
  hud.draw.connect(draw_hud)
  camera()
 
+var builder=preload("res://assets/construction.gd").new()
+var build_test=OS.get_cmdline_user_args().has("--build-test")
 var paths=AStarGrid2D.new()
 var debris=[]
 var loot=[]
@@ -225,10 +229,11 @@ func prepare_paths():
  paths.update()
  for x in range(-37,38):
   for z in range(-37,38):
-   if not passable(Vector3(x*.5,0,z*.5)): paths.set_point_solid(Vector2i(x,z))
- fx_rng.seed=73
+   paths.set_point_solid(Vector2i(x,z),not passable(Vector3(x*.5,0,z*.5)))
+
 
 func passable(p):
+ if builder.blocks(p): return false
  if maxf(abs(p.x),abs(p.z))>18.5: return false
  for body in obstacles:
   var offset=p-body.position
@@ -339,6 +344,7 @@ func _input(e):
  if not e.is_pressed(): return
  var key=e.keycode if e is InputEventKey else 0
  var btn=e.button_index if e is InputEventJoypadButton else -1
+ if builder.handle(e,key): return
  if bench.handle(e,key,btn):
   hud.queue_redraw()
   return
@@ -390,16 +396,7 @@ func bolt(direction,damage):
    victim=b
  if victim:
   end=victim.position+U*victim.chassis.position.y
-  scatter(end,4 if bench.weapon==1 else 10,false)
-  if victim.hit(damage):
-   salvage(victim.position,3 if victim.heavy else 1)
-   wreckage(victim,false)
-   bots.erase(victim)
-
-   kills+=1
-   mix.cue("blast",-10.0)
-  else:
-   mix.cue("blast",-14.0,1.32)
+  damage_bot(victim,damage)
  elif hit:
   mix.cue("blast",-17.0,1.6)
  var muzzle=muzzle_node.global_position
@@ -408,10 +405,25 @@ func bolt(direction,damage):
  if muzzle.distance_to(end)>0.01: tracer.look_at(end)
  shots.append([tracer,0.07])
 
+func damage_bot(victim,damage):
+ var end=victim.position+U*victim.chassis.position.y
+ scatter(end,8,false)
+ if victim.hit(damage):
+  salvage(victim.position,3 if victim.heavy else 1)
+  wreckage(victim,false)
+  bots.erase(victim)
+
+  kills+=1
+  mix.cue("blast",-10.0)
+ else:
+  mix.cue("blast",-14.0,1.32)
+
 func _physics_process(dt):
  mix.ambience(weather.strength,state)
  if audio_test: verify_audio(dt)
  if test: verify()
+ if build_test: verify_build()
+ if state=="Build": builder.preview()
  if craft_test: verify_crafting()
  if combat_test: verify_combat()
  if destruction_test: verify_destruction()
@@ -487,10 +499,11 @@ func _physics_process(dt):
    arrivals+=1
    crawler(pos,arrivals%3==0)
   else: spawn=.35
+ builder.tick(dt)
  var nearest_bot=100.0
  for bot in bots:
   nearest_bot=minf(nearest_bot,bot.position.distance_to(p))
-  if bot.tick(dt,self,p) and immune<=0 and dash<=0:
+  if builder.attack(bot,dt,p) and immune<=0 and dash<=0:
    hp=maxi(0,hp-(30 if bot.heavy else 15)+(5 if bench.installed[1] else 0))
    mix.cue("blast",-10.0,.82)
    immune=0.85
@@ -504,6 +517,9 @@ func label_at(pos,txt,size=18,color=Color.WHITE):
  hud.draw_string(ThemeDB.fallback_font,pos,txt,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
 
 func draw_hud():
+ if state=="Build":
+  builder.draw()
+  return
  if state=="inspect": return
  if state=="Inventory":
   bench.draw()
@@ -523,9 +539,10 @@ func draw_hud():
   hud.draw_rect(Rect2(115,y-7,168*[hp,energy][i]/100.0,10),[gold,cyan][i])
  if mix.muted or mix.levels[0]==0: label_at(Vector2(1110,48),"MUTED  /  M",18,gold)
  if state=="":
+  builder.bars()
   for bot in bots: bot.indicators(hud,cam)
   hud.draw_rect(Rect2(24,104,296,44),ink)
-  label_at(Vector2(40,132),"TAB   GEAR    /    %d SCRAP" % bench.stock.x,16,gold)
+  label_at(Vector2(40,132),"TAB Gear   B Build   /   %d scrap" % bench.stock.x,16,gold)
   if elapsed<bench.until:
    hud.draw_rect(Rect2(442,34,396,46),ink)
    label_at(Vector2(466,64),bench.toast,18,cyan)
@@ -547,12 +564,12 @@ func draw_hud():
  hud.draw_rect(Rect2(0,0,1280,720),Color("09121d55"))
  hud.draw_rect(Rect2(345,172,590,376),ink)
  hud.draw_rect(Rect2(345,172,590,5),gold)
- label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.6",18,gold)
+ label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.7",18,gold)
  label_at(Vector2(380,289),state.to_upper(),44)
  label_at(Vector2(382,329),"Collect five cyan cells and return to the landing ring.",19,cyan)
  label_at(Vector2(382,376),"WASD   Move       Shift   Sprint       Space   Dash",18)
  label_at(Vector2(382,410),"Mouse   Aim / fire       Q E   Rotate       Wheel   Zoom",18)
- label_at(Vector2(382,444),"Esc   Pause      R   Restart      Tab   Craft",18)
+ label_at(Vector2(382,444),"Esc   Pause      R   Restart      Tab   Craft     B   Build",18)
  label_at(Vector2(382,508),"ENTER  /  A     CONTINUE" if state in ["Deploy","Paused"] else "R  /  Y     RETRY",21,gold)
 
  hud.draw_rect(Rect2(345,557,590,135),ink)
@@ -975,4 +992,68 @@ func click_workbench(pos):
  event.pressed=true
  event.position=pos
  _input(event)
+
+
+func verify_build():
+ frame+=1
+ var a=Vector3(-2,0,-2)
+ var b=Vector3(2,0,-3)
+ var wall=Vector3(4.5,0,-.5)
+ if frame==1:
+  for bot in bots: bot.queue_free()
+  bots.clear()
+  spawn=90
+  state=""
+  bench.stock=Vector3i(10,2,0)
+  tap(KEY_B)
+  builder.cursor=beacon
+  tap(KEY_ENTER)
+  check(builder.units.is_empty())
+  builder.cursor=a
+  tap(KEY_ENTER)
+  tap(KEY_ENTER)
+  check(builder.units.size()==1 and not passable(a))
+  builder.cursor=b
+  tap(KEY_ENTER)
+  tap(KEY_2)
+  tap(KEY_R)
+  builder.cursor=wall
+ if frame==8:
+  get_viewport().get_texture().get_image().save_png("user://BuildMode.png")
+  tap(KEY_ENTER)
+  check(builder.units.size()==3 and bench.stock==Vector3i(2,0,0))
+ if frame==10:
+  check(not passable(wall+Vector3.BACK))
+  tap(KEY_B)
+  var enemy=crawler(Vector3(6,0,0),true)
+  enemy.timer=1.
+  enemy.phase="recover"
+  for u in builder.units: u.delay=0.
+ if frame==13:
+  check(bots[0].health==5)
+  crawler(Vector3(-1,0,-5),true)
+  for u in builder.units: u.delay=0.
+ if frame==17:
+  check(bots[1].health==3)
+  get_viewport().get_texture().get_image().save_png("user://TurretFire.png")
+  for u in builder.units: u.delay=30.
+ if frame==130:
+  tap(KEY_B)
+  check(builder.units[2].hp==90)
+ if frame==136:
+  get_viewport().get_texture().get_image().save_png("user://Maintain.png")
+  tap(KEY_F)
+  check(builder.units[2].hp==120 and bench.stock.x==1)
+  tap(KEY_X)
+  check(passable(wall) and not paths.is_point_solid(Vector2i(9,-1)) and bench.stock.x==2)
+  builder.cursor=wall
+  tap(KEY_1)
+  tap(KEY_ENTER)
+  check(builder.units.size()==2)
+  builder.units[0].hp=1
+  tap(KEY_ESCAPE)
+ if frame==245:
+  check(builder.units.size()==1 and passable(a))
+  print("BUILD ROTATE LOS FIRE DAMAGE REPAIR REFUND OK")
+  finish_check()
 

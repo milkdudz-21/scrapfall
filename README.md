@@ -1,7 +1,7 @@
-# SCRAPFALL | Windows prototype 0.6.0
-[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.6.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
+# SCRAPFALL | Windows prototype 0.7.0
+[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.7.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
 
-Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and fight Crawlers and Scrappers. The engineer and desert use Blender models. Cell pickups are placeholders. The tracked machines are static scenery. Construction, permanent progress and boss battles remain design studies.
+Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and fight Crawlers and Scrappers. The engineer and desert use Blender models. Cell pickups are placeholders. The tracked machines are static scenery. Factory automation, permanent progress and boss battles remain design studies.
 
 | Action | Keyboard and mouse | Controller (untested) |
 |---|---|---|
@@ -11,6 +11,26 @@ Collect the five cyan cells and return to the landing ring. Each cell restores u
 | Sprint / dash | Shift / Space | Left stick click / B |
 | Rotate / zoom | Q and E / wheel | Bumpers / D-pad up and down |
 | Pause / restart | Esc / R | Start / Y |
+
+## Building defenses
+
+Press B to pause combat and open the grid. Use 1 for a turret (3 scrap and 1 circuit) or 2 for a wall (2 scrap). R rotates in build mode. Click a cyan preview or press Enter within 8 m. Press B or Esc to resume. Construction requires keyboard and mouse. Restart clears structures.
+
+![Placement](screenshots/BuildMode.png)
+
+Two turrets flank the engineer as a rotated wall snaps to the grid.
+
+![Automatic fire](screenshots/TurretFire.png)
+
+Turrets have 80 HP and deal one damage every 0.65 seconds within 9 m. Walls block fire. Ammunition is temporarily unlimited.
+
+![Maintenance](screenshots/Maintain.png)
+
+A Scrapper takes 30 HP off a 120 HP wall. In build mode hover the structure footprint. F spends one scrap for up to 40 HP. X dismantles for one scrap. Remove walls if you close an escape route.
+
+![Building dashboard](screenshots/Building.png)
+
+The Building tab covers placement, targeting and maintenance. Run the regression with `godot --path game --fixed-fps 60 --quit-after 280 -- --build-test`. Blender sources are in art/ alongside defenses.py.
 
 ## Development
 Import game/project.godot with Godot 4.5.1 and press F5. The level is built at runtime. For Windows exports install matching export templates, create build/ beside game/ and use Project → Export → Windows Desktop. Run the automated smoke test from the repository root with a graphical display using `godot --path game --fixed-fps 60 --quit-after 180 -- --verify`. It writes eight screenshots to the project user data directory. Controller hardware still needs testing.
