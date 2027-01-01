@@ -96,7 +96,13 @@ func coverage(center,kind):
  g.label_at(Vector2(252,280),"Ammo",16,Color("ffbd49"))
 
 func tick(dt):
- if not online: return
+ if not online:
+  if owner.game.progress.profile.spindles>0:
+   for u in owner.units:
+    if u.kind==3 and u.enabled and u.progress>0 and u.progress<1:
+     u.progress=minf(1.,u.progress+dt*.5*u.tier)
+     u.rotor.rotate_y(dt*3*u.tier)
+  return
  for u in owner.units:
   if u.kind<2 or not u.enabled: continue
   if u.kind==4 and u.cargo==0: continue
@@ -117,7 +123,9 @@ func status(u):
  if u.kind==1: return ""
  if u.kind>=3 and not u.enabled: return "JAMMED   F"
  if u.kind==2: return "+%d MW"%(12*u.tier) if u.enabled else "OFF"
- if not online: return "NO POWER"
+ if not online:
+  if u.kind==3 and u.progress>0 and owner.game.progress.profile.spindles: return "BUFFERED" if u.progress>=1 else "RESERVE"
+  return "NO POWER"
  if u.kind==4 and not u.inputs and not u.cargo: return "NO DRILL"
  if not u.neighbors: return "NO FACTORY" if u.kind==3 else "NO TURRET"
  if u.blocked: return "OUTPUT FULL"

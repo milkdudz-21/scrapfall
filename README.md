@@ -1,16 +1,55 @@
-# SCRAPFALL | Windows prototype 0.9.1
-[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.9.1). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
+# SCRAPFALL | Windows prototype 0.10.0
+[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.10.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
 
-Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and fight Crawlers and Scrappers. The engineer and desert use Blender models. Cell pickups are placeholders. The tracked machines are static scenery. Permanent progression remains planned.
+Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and fight Crawlers and Scrappers. The engineer and desert use Blender models. Cell pickups are placeholders. The tracked machines are static scenery. Earn permanent research points in either mode.
 
 | Action | Keyboard and mouse | Controller (untested) |
 |---|---|---|
-| Deploy or resume | Enter | A |
+| Start Salvage or unpause | Enter | A |
+| Load checkpoint from Deploy | F9 | Keyboard |
 | Move / aim | WASD / mouse | Left / right stick |
 | Fire | Hold left click | RT |
 | Sprint / dash | Shift / Space | Left stick click / B |
 | Rotate / zoom | Q and E / wheel | Bumpers / D-pad up and down |
-| Pause / restart | Esc / R | Start / Y |
+| Pause / return to Deploy | Esc / R | Start / Y |
+
+## Research and checkpoints
+
+On Deploy, press T for research. Select a kit with ↑ or ↓ and press Enter to unlock or equip it. Equip one kit per new run. Resuming preserves your original kit. Esc returns to Deploy.
+
+F5 saves the current run. Esc pauses and saves. R saves and returns to Deploy outside menus. Press F9 on Deploy to restore the checkpoint, then Enter to resume. One slot is shared between Salvage and Siege. Starting another run requires confirmation if a checkpoint exists.
+
+Earn 1 RP each for your first cell and first drill, every five kills in a run and clearing waves 3, 6 and 9. Earn 3 RP for Salvage extraction, 3 for the first Excavator trophy and 5 per spindle extraction.
+
+Death or extraction clears the checkpoint. Research, kits, trophies and extracted spindles survive. Defeating the Excavator banks the trophy immediately. Extract its spindle to unlock reserve power for all drills. They can finish a mining cycle already underway during an outage.
+
+| Branch | Cost | New run benefit |
+|---|---:|---|
+| Combat | 2 RP | T1 scattergun |
+| Industry | 1 RP | Five extra scrap and two circuits |
+| Survival | 2 RP | T2 armor |
+| Robotics | 3 RP | New turrets deploy fully loaded |
+| Energy | 4 RP | T1 plasma rifle |
+
+The game saves after rewards, on pause, during normal window close and every 30 seconds of live play. The local file is `%APPDATA%/Godot/app_userdata/SCRAPFALL/scrapfall-v1.sav`. Keep its .bak alongside it when moving PCs. Profile and run share a versioned file so rewards and checkpoint changes commit together. A failed checksum triggers backup recovery, which can roll back the most recent change. Transient visual effects and sound playback reset. No cloud sync.
+
+Run `godot --path game --fixed-fps 60 --quit-after 280 -- --progress-test` to exercise five scene reloads with an isolated test save, including simulated death and a damaged checkpoint.
+
+![Progression dashboard](screenshots/Progression.png)
+
+Dashboard guide to rewards and resume controls.
+
+![Research](screenshots/Research.png)
+
+Five permanent kit blueprints and your extraction record.
+
+![Checkpoint](screenshots/Checkpoint.png)
+
+Deploy shows the saved mode, wave and hull. F9 loads the shared slot.
+
+![Restored](screenshots/Restored.png)
+
+The game pauses after loading so you can inspect the situation before resuming.
 
 ## Siege
 
@@ -18,7 +57,7 @@ Press V on Deploy for Siege or Enter for five-cell Salvage. During the opening 1
 
 Waves 1–9 grant 20 hull up to full, two scrap, one circuit and a 16-second break on clear. Threat scales with the wave, structures, upgrades and active power draw. Each wave locks its threat when it begins. Higher threat adds enemies and shortens spawn intervals. Wave 10 is a solo boss fight.
 
-Sidestep the striped charge, leave the slam ring and keep moving through two breach warnings. The Excavator is invulnerable underground. Any hit during recovery deals double damage. Collect the drive spindle, then return to the landing ring. The reward lasts for this run. Permanent trophies, blueprint saves and individual joint hitboxes are future work.
+Sidestep the striped charge, leave the slam ring and keep moving through two breach warnings. The Excavator is invulnerable underground. Any hit during recovery deals double damage. Collect the drive spindle, then return to the landing ring. Extraction unlocks reserve power for drills. Individual joint hitboxes are still planned.
 
 Run `godot --path game --fixed-fps 60 --quit-after 280 -- --siege-test` to check accelerated wave transitions, special attacks, machine recovery, boss damage and extraction. This scripted test removes ordinary waves and forces boss transitions. It does not establish real-time difficulty. Rebuild the models using Blender and art/siege.py.
 
@@ -128,7 +167,7 @@ A destroyed wall bursts into fragments.
 
 ## Building defenses
 
-Press B to pause combat and open the grid. Use 1 for a turret (3 scrap and 1 circuit) or 2 for a wall (2 scrap). R rotates in build mode. Click a cyan preview or press Enter within 8 m. Press B or Esc to resume. Construction requires keyboard and mouse. Restart clears structures.
+Press B to pause combat and open the grid. Use 1 for a turret (3 scrap and 1 circuit) or 2 for a wall (2 scrap). R rotates in build mode. Click a cyan preview or press Enter within 8 m. Press B or Esc to resume. Construction requires keyboard and mouse. Starting a new run clears structures.
 
 ![Placement](screenshots/BuildMode.png)
 
@@ -336,7 +375,7 @@ Press Tab or I during combat. Select a row and click the orange button, or use �
 | Plasma rifle | 5 | 3 | 1 | 4 damage up to 22 m |
 | Hull patch | 2 | 0 | 0 | Instantly restore up to 35 health |
 
-Run-only inventory resets on restart. A patch is repeatable when wounded. Each purchase advances one tier until T3. Test with `godot --path game --fixed-fps 60 --quit-after 220 -- --craft-test`.
+Run-only inventory resets on a new run. A patch is repeatable when wounded. Each purchase advances one tier until T3. Test with `godot --path game --fixed-fps 60 --quit-after 220 -- --craft-test`.
 
 ![Crafting dashboard](screenshots/Crafting.png)
 Drop sources and recipe reference.
@@ -355,3 +394,4 @@ Close-range pellet spread.
 
 ![Plasma](screenshots/Plasma.png)
 Plasma barrel and shoulder reinforcement.
+

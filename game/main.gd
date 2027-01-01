@@ -201,6 +201,7 @@ func _ready():
    for j in 3:
     part(scrap,Vector3(j-1,1.36,0),Vector3(0.27,1.52,1.71),"b65934").rotation.x=0.35
    part(scrap,U*1.29,Vector3(3.4,0.31,1.4),DARK)
+ progress.mount(self)
  builder.mount(self)
  fx_rng.seed=73
  prepare_paths()
@@ -213,12 +214,14 @@ func _ready():
  hud.draw.connect(draw_hud)
  camera()
 
+var progress=preload("res://assets/progress.gd").new()
+var progress_test=OS.get_cmdline_user_args().has("--progress-test")
 var builder=preload("res://assets/construction.gd").new()
 var tier_test=OS.get_cmdline_user_args().has("--tier-test")
 var siege=preload("res://assets/siege.gd").new()
 var siege_test=OS.get_cmdline_user_args().has("--siege-test")
 var factory_test=OS.get_cmdline_user_args().has("--factory-test")
-var build_test=siege_test or factory_test or tier_test or OS.get_cmdline_user_args().has("--build-test")
+var build_test=progress_test or siege_test or factory_test or tier_test or OS.get_cmdline_user_args().has("--build-test")
 var paths=AStarGrid2D.new()
 var debris=[]
 var loot=[]
@@ -356,9 +359,7 @@ func _input(e):
  if not e.is_pressed(): return
  var key=e.keycode if e is InputEventKey else 0
  var btn=e.button_index if e is InputEventJoypadButton else -1
- if state=="Deploy" and key==KEY_V:
-  siege.start(self)
-  return
+ if progress.handle(e,key,btn): return
  if siege.active and state=="" and key==KEY_N and siege.prep>0:
   siege.begin_wave()
   return
@@ -371,10 +372,16 @@ func _input(e):
   hud.queue_redraw()
   return
  if key==KEY_R or btn==3:
+  if progress.running and not progress.save_now():
+   state="Paused"
+   hud.queue_redraw()
+   return
   get_tree().reload_current_scene()
   return
  if key==KEY_ESCAPE or btn==6:
-  if state in ["","Paused"]: state="Paused" if state=="" else ""
+  if state in ["","Paused"]:
+   state="Paused" if state=="" else ""
+   if state=="Paused" and progress.running: progress.save_now()
  elif key==KEY_ENTER or btn==0 or (e is InputEventMouseButton and e.button_index==1):
   if state in ["Deploy","Paused"]: state=""
  elif key==KEY_Q or btn==9: angle-=PI/4
@@ -440,18 +447,27 @@ func damage_bot(victim,damage):
   bots.erase(victim)
 
   kills+=1
+  if kills%5==0: progress.grant(1,"Five kills")
   mix.cue("blast",-10.0)
  else:
   mix.cue("blast",-14.0,1.32)
 
+func _notification(what):
+ if what==NOTIFICATION_WM_CLOSE_REQUEST and progress.running: progress.save_now()
+
 func _physics_process(dt):
+ if progress_test: verify_progress()
+ simulate(dt)
+ if progress.running: progress.tick(dt if state=="" else 0.)
+
+func simulate(dt):
  mix.ambience(weather.strength,state)
  if audio_test: verify_audio(dt)
  if test: verify()
  if siege_test: verify_siege()
  elif factory_test: verify_factory()
  elif tier_test: verify_tiers()
- elif build_test: verify_build()
+ elif build_test and not progress_test: verify_build()
  if state=="Build": builder.preview()
  if craft_test: verify_crafting()
  if combat_test: verify_combat()
@@ -514,6 +530,7 @@ func _physics_process(dt):
    cells.erase(cell)
    cell.queue_free()
    hp=min(hp+10,100)
+   progress.discovery("First cell")
  if not siege.active and cells.is_empty() and p.distance_to(beacon)<1.9:
   state="Extracted"
   mix.cue("pickup",-9.0,.8)
@@ -528,7 +545,7 @@ func _physics_process(dt):
    return
  elif spawn<=0 and bots.size()<12:
   spawn=2.6
-  var pos=(p+Vector3.RIGHT.rotated(U,randf()*TAU)*10).clamp(Vector3(-29,0,-29),Vector3(29,0,29))
+  var pos=(p+Vector3.RIGHT.rotated(U,progress.game_rng.randf()*TAU)*10).clamp(Vector3(-29,0,-29),Vector3(29,0,29))
   if p.distance_to(pos)>5 and passable(pos):
    arrivals+=1
    crawler(pos,arrivals%3==0)
@@ -551,6 +568,9 @@ func label_at(pos,txt,size=18,color=Color.WHITE):
  hud.draw_string(ThemeDB.fallback_font,pos,txt,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
 
 func draw_hud():
+ if state=="Research":
+  progress.research()
+  return
  if state=="Build":
   builder.draw()
   return
@@ -575,6 +595,9 @@ func draw_hud():
   hud.draw_rect(Rect2(115,y-7,168*[hp,energy][i]/100.0,10),[gold,cyan][i])
  if mix.muted or mix.levels[0]==0: label_at(Vector2(1110,48),"MUTED  /  M",18,gold)
  if state=="":
+  if progress.running:
+   hud.draw_rect(Rect2(24,150,296,32),ink)
+   label_at(Vector2(40,172),progress.error if progress.error else ("%d RP   BANKED     /     F5   SAVE"%progress.profile.rp),13,cyan)
   builder.bars()
   for bot in bots: bot.indicators(hud,cam)
   hud.draw_rect(Rect2(24,104,296,44),ink)
@@ -601,13 +624,14 @@ func draw_hud():
  hud.draw_rect(Rect2(0,0,1280,720),Color("09121d55"))
  hud.draw_rect(Rect2(345,172,590,376),ink)
  hud.draw_rect(Rect2(345,172,590,5),gold)
- label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.9.1",18,gold)
+ label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.10",18,gold)
+ progress.summary()
  label_at(Vector2(380,289),state.to_upper(),44)
  label_at(Vector2(382,329),"Survive ten waves. Recover the spindle and return." if siege.active else "Collect five cyan cells and return to the landing ring.",18,cyan)
  label_at(Vector2(382,376),"WASD   Move       Shift   Sprint       Space   Dash",18)
  label_at(Vector2(382,410),"Mouse   Aim / fire       Q E   Rotate       Wheel   Zoom",18)
- label_at(Vector2(382,444),"Esc   Pause      R   Restart      Tab   Craft     B   Build",18)
- label_at(Vector2(382,508),"ENTER   Salvage      /      V   Siege  •  10 waves" if state=="Deploy" else ("ENTER  /  A     CONTINUE" if state=="Paused" else "R  /  Y     RETRY"),20,gold)
+ label_at(Vector2(382,444),"Esc   Pause      F5   Save      Tab   Craft     B   Build",18)
+ label_at(Vector2(382,508),"ENTER   Salvage      /      V   Siege  •  10 waves" if state=="Deploy" else ("ENTER  /  A     CONTINUE" if state=="Paused" else "R  /  Y     DEPLOY"),20,gold)
 
  hud.draw_rect(Rect2(345,557,590,135),ink)
  label_at(Vector2(370,582),"AUDIO    ↑ ↓  Select     ← →  Adjust     M  Mute",16,gold)
@@ -1385,3 +1409,145 @@ func verify_siege():
   if frame>0:
    print("TEN WAVES THREAT PULSE JAM BOSS SPINDLE EXTRACTION OK")
    finish_check()
+
+func progress_reload(step):
+ get_tree().set_meta("save_stage",step)
+ set_physics_process(false)
+ get_tree().call_deferred("reload_current_scene")
+
+func verify_progress():
+ frame+=1
+ var step=get_tree().get_meta("save_stage",0)
+ if step==0:
+  if frame==1:
+   tap(KEY_V)
+   tap(KEY_B)
+   tap(KEY_L)
+   tap(KEY_B)
+   check(progress.running and builder.units.size()==5)
+  if frame==5:
+   check(progress.profile.rp==1)
+   siege.wave=7
+   siege.prep=0.
+   siege.pending=["Crawler","Scrapper"]
+   siege.spawn_in=4.
+   var enemy=siege.spawn_enemy("Saboteur",Vector3(-2,0,-7))
+   enemy.advance(.01,player.position)
+   check(enemy.mark!=null)
+   hp=63
+   bench.tiers[2]=2
+   bench.installed[2]=true
+   bench.equip(1)
+   builder.units[2].progress=.42
+   builder.units[2].cargo=1
+   builder.units[2].enabled=false
+   builder.units[2].hp=84
+   builder.units[3].rounds=17
+   salvage(Vector3.RIGHT*5,3)
+   tap(KEY_ESCAPE)
+   tap(KEY_F5)
+   check(progress.error=="" and not progress.slot.is_empty())
+   progress_reload(1)
+ elif step==1:
+  if frame==1:
+   check(not progress.slot.is_empty() and progress.profile.rp==1)
+   tap(KEY_ENTER)
+   check(progress.confirm=="Salvage")
+   tap(KEY_ESCAPE)
+  if frame==6:
+   get_viewport().get_texture().get_image().save_png("user://Checkpoint.png")
+   tap(KEY_F9)
+   check(state=="Paused" and hp==63 and siege.wave==7 and siege.pending.size()==2)
+   if frame<0: return
+   check(bots.size()==1 and bots[0].mark==builder.units[2] and bots[0].phase=="windup")
+   check(is_equal_approx(builder.units[2].progress,.42) and not builder.units[2].enabled)
+   check(builder.units[2].hp==84 and builder.units[3].rounds==17 and not builder.line.kit)
+   check(loot.size()==1 and bench.rank()==2 and bench.weapon==1)
+  if frame==11:
+   get_viewport().get_texture().get_image().save_png("user://Restored.png")
+   tap(KEY_ENTER)
+   for bot in bots: bot.queue_free()
+   bots.clear()
+   siege.pending.clear()
+   siege.wave=10
+   var boss=siege.spawn_enemy("Excavator",Vector3(6,0,6))
+   damage_bot(boss,200)
+  if frame==13:
+   check(progress.profile.trophy and progress.profile.spindles==0)
+   progress_reload(2)
+ elif step==2:
+  if frame==1:
+   tap(KEY_F9)
+   check(siege.boss_down and not siege.taken and is_instance_valid(siege.spindle))
+   tap(KEY_ENTER)
+   state="Suit offline"
+  if frame==3:
+   check(progress.slot.is_empty() and not progress.running)
+   progress_reload(3)
+ elif step==3:
+  if frame==1:
+   check(progress.slot.is_empty() and progress.profile.trophy and progress.profile.spindles==0)
+   tap(KEY_T)
+   tap(KEY_DOWN)
+   tap(KEY_ENTER)
+   check(progress.profile.choice==1 and progress.profile.rp==3)
+   tap(KEY_ESCAPE)
+   tap(KEY_V)
+   check(bench.stock==Vector3i(10,3,1))
+   siege.wave=10
+   siege.prep=0.
+   var boss=siege.spawn_enemy("Excavator",Vector3.ZERO)
+   damage_bot(boss,200)
+  if frame==3:
+   check(siege.taken)
+   player.position=beacon
+  if frame==6:
+   check(progress.profile.spindles==1 and progress.profile.rp==8)
+   progress_reload(4)
+ elif step==4:
+  if frame==1:
+   check(progress.profile.spindles==1 and progress.profile.wins==1 and progress.slot.is_empty())
+   tap(KEY_T)
+   tap(KEY_DOWN)
+  if frame==9:
+   get_viewport().get_texture().get_image().save_png("user://Research.png")
+   tap(KEY_ESCAPE)
+   tap(KEY_ENTER)
+   check(bench.stock==Vector3i(5,2,0))
+   tap(KEY_B)
+   tap(KEY_L)
+   builder.units[1].progress=.75
+   builder.units[0].enabled=false
+   builder.line.network()
+   builder.line.tick(1.)
+   check(builder.units[1].progress==1. and builder.units[2].cargo==0)
+   tap(KEY_B)
+   player.position=cells[0].position-Vector3.UP*.85
+  if frame==12:
+   check(cells.size()==4)
+   tap(KEY_F5)
+   tap(KEY_F5)
+   var bad=FileAccess.open(progress.path,FileAccess.WRITE)
+   bad.store_32(1)
+   bad.store_32(0)
+   bad.store_32(0)
+   bad.close()
+   progress_reload(5)
+ elif step==5:
+  if frame==1:
+   check(progress.error=="Recovered previous checkpoint.")
+   tap(KEY_F9)
+   check(not siege.active and cells.size()==4 and progress.profile.rp==9)
+   check(not builder.line.online and builder.units[1].progress==1.)
+   tap(KEY_ENTER)
+   for c in cells: c.position=beacon+Vector3.UP
+   player.position=beacon
+  if frame==4:
+   check(progress.slot.is_empty() and progress.profile.rp==12 and progress.profile.wins==2)
+   if frame<0: return
+   for suffix in ["",".bak",".tmp"]:
+    var f=progress.path+suffix
+    if FileAccess.file_exists(f): DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+   print("RESEARCH SAVE RESUME DEATH TROPHY SPINDLE BOTH MODES OK")
+   finish_check()
+

@@ -72,6 +72,16 @@ Vary deposits, terrain, installations, abandoned facilities and secrets each run
 | Mechanical Core | Unstable energy and elites | The Architect, planetary intelligence |
 
 ## Death, extraction and research
+
+### Playable in v0.10
+
+Earn 1 RP each for your first cell and first drill, every five kills in a run and clearing waves 3, 6 and 9. Earn 3 RP for Salvage extraction, 3 for the first Excavator trophy and 5 per spindle extraction.
+
+Death or extraction clears the checkpoint. Research, kits, trophies and extracted spindles survive. Defeating the Excavator banks the trophy immediately. Extract its spindle to unlock reserve power for all drills. They can finish a mining cycle already underway during an outage.
+
+F5 saves the current run. Esc pauses and saves. R saves and returns to Deploy outside menus. Press F9 on Deploy to restore the checkpoint, then Enter to resume. One slot is shared between Salvage and Siege. Starting another run requires confirmation if a checkpoint exists.
+
+### Longer-term design
 Death clears the factory, run weapons, raw materials, temporary upgrades and current world. Retain discoveries, blueprints, classes, permanent technology, cosmetics, trophies, successfully extracted components and permanent research currency.
 
 Proposed first reward — discovering a drill grants a permanent research point once. Spend it to unlock a choice between a repair kit and a spare power module next run. A boss trophy records the kill immediately. Its physical component stays at risk until extracted. Test dying after the kill and verify these outcomes independently.

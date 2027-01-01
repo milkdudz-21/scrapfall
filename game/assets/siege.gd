@@ -83,6 +83,7 @@ func step(dt):
   return
  if pending.is_empty():
   if g.bots.is_empty():
+   if wave%3==0: g.progress.grant(1,"Wave secured")
    prep=16.
    lane=(lane+3)%4
    g.hp=mini(100,g.hp+20)
@@ -92,8 +93,8 @@ func step(dt):
  spawn_in-=dt
  if spawn_in>0 or g.bots.size()>=12: return
  for i in 48:
-  var a=lane*PI/2+randf_range(-.55,.55)+(PI if i>22 else 0.)
-  var pos=(g.player.position+Vector3.RIGHT.rotated(Vector3.UP,a)*randf_range(10,15)).clamp(Vector3(-29,0,-29),Vector3(29,0,29))
+  var a=lane*PI/2+g.progress.game_rng.randf_range(-.55,.55)+(PI if i>22 else 0.)
+  var pos=(g.player.position+Vector3.RIGHT.rotated(Vector3.UP,a)*g.progress.game_rng.randf_range(10,15)).clamp(Vector3(-29,0,-29),Vector3(29,0,29))
   if g.player.position.distance_to(pos)<8 or not g.passable(pos): continue
   if not g.bots.all(func(b):return b.position.distance_to(pos)>1.7): continue
   spawn_enemy(pending.pop_front(),pos)

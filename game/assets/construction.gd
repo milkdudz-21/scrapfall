@@ -135,6 +135,9 @@ func construct(free=false):
   "head":model.find_child("Head",true,false),"tip":model.find_child("Tip",true,false),"delay":.25})
  var u=units.back()
  line.setup(u,model)
+ u.turns=turns
+ if kind==3: game.progress.discovery("First drill")
+ if kind==0 and game.progress.run_kit==3: u.rounds=60
  body.set_meta("unit",u)
  u.free=free
  line.network()

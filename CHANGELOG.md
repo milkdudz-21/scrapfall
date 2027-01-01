@@ -1,5 +1,10 @@
 # Changelog
 
+## Game 0.10.0 / Dashboard 0.17.0
+
+Added five unlockable starting kits, permanent research currency, trophy and spindle records, reserve drills and one shared local checkpoint with backup recovery. R now saves and returns to Deploy during gameplay.
+
+
 ## Game 0.9.1 / Dashboard 0.16.1
 
 Removed conveyors. Added automatic 8 m ore and ammunition links, range previews and direct machine sabotage.
