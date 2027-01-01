@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 — Machinery
+
+Added eight industrial equipment concepts, grid and port notes and a four-scenario ammunition simulator.
+
 ## 0.4.0 — Enemy field guide
 
 Added four enemy concepts, selectable weak points, warning times, counters and rig tests. Gameplay remains in pre-production.

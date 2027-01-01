@@ -155,3 +155,19 @@ Rig test — Animate tracks, jaw hinges and reel independently. Preserve cargo o
 
 ### Encounter checks
 Test the four silhouettes at gameplay zoom in dust and in grayscale. Record which attack players anticipate before seeing damage. Check that a successful interrupt clears the pending attack exactly once, even across save and load. On wave 7, keep one safe route to the stopped belt and verify that both turrets resume without duplicating ammunition. If no powered belt exists, the Saboteur seeks a working machine and idles outside the base if none remains.
+
+## Industrial equipment
+[Machinery plate](machines.png) · Proposed grid connections for the Scrap Desert. The sheet shows forms independently of scale. Use a 1 m grid, quarter turns and matching belt ports centered 0.75 m above ground. Show direction arrows in construction view. Reject reversed connections. Route power separately from cargo.
+
+| Machine | Tiles | Connection and visual cue |
+|---|---|---|
+| Mining drill | 3 × 2 | Bit faces deposit. Front hopper emits ore, auger stops when blocked. |
+| Generator | 2 × 2 | Side power socket. Coil darkens on outage. |
+| Conveyor | 1 × 1 | Rear input, front output. Broken sections retain cargo and show a wrench. |
+| Splitter | 2 × 2 | One inlet and two outlets. Alternate packs and skip a full branch. |
+| Ammo press | 2 × 2 | Ore enters behind the pistons. Rectangular packs emerge in front. |
+| Storage | 1 × 1 | Rear feed and front outlet. Ten packs maximum. Show fill bars on lid. |
+| Turret | 2 × 2 each | Base accepts packs from rear. Keep the connector fixed as the upper assembly rotates. |
+| Repair station | 2 × 2 | Face the pad toward a service lane. Swing arm only within a marked reach. |
+
+Dashboard assumptions — two-second steps, immediate pooled delivery and independent turret cells. Incoming packs can supply shots within a step. Start with 60 rounds loaded and an empty crate. Two guns exhaust reserves at 60 s. Stopping input from 10 to 30 s empties them at the 24 s sample. Repair restores supply but misses continue at one per second until demand falls. With one gun active the crate reaches capacity at 60 s. A full crate pauses production until the next available step. Test actual pack routing and travel time separately in Godot.

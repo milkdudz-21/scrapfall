@@ -57,3 +57,18 @@ Sentinel · Ranged · Wave 5. The selected marker identifies the side cell.
 
 ![Saboteur](screenshots/Saboteur.png)
 Saboteur · Factory attack · Wave 7. The selected marker identifies the cable reel.
+
+## Machinery
+Select Machinery, choose a scenario and drag the time slider or use its arrow keys in two-second increments. This is a planning simulation. [Full concept sheet](machines.png).
+
+![Machinery](screenshots/Machinery.png)
+Two turrets draw down the loaded reserve.
+
+![Sabotage](screenshots/Sabotage.png)
+A cut belt stops ore delivery until the repair arm finishes.
+
+![Outage](screenshots/Outage.png)
+An outage stops the factory while turret cells stay online.
+
+![Reserve](screenshots/Reserve.png)
+One firing turret leaves surplus ammunition in storage.
