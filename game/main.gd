@@ -215,7 +215,8 @@ func _ready():
 
 var builder=preload("res://assets/construction.gd").new()
 var tier_test=OS.get_cmdline_user_args().has("--tier-test")
-var build_test=tier_test or OS.get_cmdline_user_args().has("--build-test")
+var factory_test=OS.get_cmdline_user_args().has("--factory-test")
+var build_test=factory_test or tier_test or OS.get_cmdline_user_args().has("--build-test")
 var paths=AStarGrid2D.new()
 var debris=[]
 var loot=[]
@@ -431,7 +432,8 @@ func _physics_process(dt):
  mix.ambience(weather.strength,state)
  if audio_test: verify_audio(dt)
  if test: verify()
- if tier_test: verify_tiers()
+ if factory_test: verify_factory()
+ elif tier_test: verify_tiers()
  elif build_test: verify_build()
  if state=="Build": builder.preview()
  if craft_test: verify_crafting()
@@ -552,7 +554,7 @@ func draw_hud():
   builder.bars()
   for bot in bots: bot.indicators(hud,cam)
   hud.draw_rect(Rect2(24,104,296,44),ink)
-  label_at(Vector2(40,132),"TAB Gear   B Build   /   %d scrap" % bench.stock.x,16,gold)
+  label_at(Vector2(40,132),"Tab Gear   B Build   /   %d scrap" % bench.stock.x,16,gold)
   if elapsed<bench.until:
    hud.draw_rect(Rect2(442,34,396,46),ink)
    label_at(Vector2(466,64),bench.toast,18,cyan)
@@ -574,7 +576,7 @@ func draw_hud():
  hud.draw_rect(Rect2(0,0,1280,720),Color("09121d55"))
  hud.draw_rect(Rect2(345,172,590,376),ink)
  hud.draw_rect(Rect2(345,172,590,5),gold)
- label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.7.1",18,gold)
+ label_at(Vector2(381,222),"S C R A P F A L L      /      FIELD TEST  0.8",18,gold)
  label_at(Vector2(380,289),state.to_upper(),44)
  label_at(Vector2(382,329),"Collect five cyan cells and return to the landing ring.",19,cyan)
  label_at(Vector2(382,376),"WASD   Move       Shift   Sprint       Space   Dash",18)
@@ -1144,5 +1146,104 @@ func verify_tiers():
   finish_check()
 
 
+
+
+
+func verify_factory():
+ frame+=1
+ var line=builder.line
+ if frame==1:
+  spawn=999
+  state=""
+  tap(KEY_B)
+  tap(KEY_L)
+  check(builder.units.size()==11 and line.online)
+  if frame<0: return
+  tap(KEY_L)
+  check(builder.units.size()==11)
+  for bot in bots: bot.queue_free()
+  bots.clear()
+  builder.cursor=Vector3(-4,0,-10)
+ if frame==7:
+  get_viewport().get_texture().get_image().save_png("user://GridPower.png")
+  tap(KEY_B)
+  player.position=Vector3(0,0,-5.6)
+  angle=0.
+  zoom=10.5
+  camera()
+  for i in 29: builder.tick(.1)
+  check(builder.units[6].cargo+builder.units[7].cargo==1)
+  tap(KEY_B)
+  tap(KEY_P)
+  check(not line.online)
+  tap(KEY_B)
+  var saved=builder.units[6].progress+builder.units[7].progress
+  builder.tick(10.)
+  check(saved==builder.units[6].progress+builder.units[7].progress)
+ if frame==12:
+  get_viewport().get_texture().get_image().save_png("user://PowerCut.png")
+  tap(KEY_B)
+  tap(KEY_P)
+  tap(KEY_B)
+  for i in 31: builder.tick(.1)
+ if frame==17:
+  get_viewport().get_texture().get_image().save_png("user://Production.png")
+  for i in 50: builder.tick(.1)
+  check(builder.units[3].rounds>30 and builder.units[4].rounds>30)
+  for i in 290: builder.tick(.1)
+  check(builder.units[3].rounds==60 and builder.units[4].rounds==60 and builder.units[2].blocked)
+ if frame==24:
+  get_viewport().get_texture().get_image().save_png("user://Backpressure.png")
+  tap(KEY_B)
+  tap(KEY_P)
+  tap(KEY_B)
+  var turret=builder.units[3]
+  turret.rounds=1
+  turret.delay=0
+  builder.units[4].rounds=0
+  var enemy=crawler(Vector3(7,0,-6))
+  builder.tick(.1)
+  builder.tick(1.)
+  check(turret.rounds==0 and enemy.health==1)
+  tap(KEY_B)
+  tap(KEY_P)
+  tap(KEY_B)
+  for i in 40: builder.tick(.1)
+  check(kills==1 and turret.rounds>0 and builder.units[4].rounds>0)
+  tap(KEY_B)
+  bench.stock.x=1
+  builder.cursor=turret.pos
+  var before=turret.rounds
+  tap(KEY_G)
+  check(turret.rounds==before+12 and bench.stock.x==0)
+  builder.cursor=builder.units[5].pos
+  tap(KEY_X)
+  check(bench.stock.x==0 and builder.units.size()==10)
+  # Independently assemble a second line on the western seam.
+  player.position=Vector3(-16,0,6)
+  bench.stock=Vector3i(15,3,0)
+  builder.turns=3
+  tap(KEY_4)
+  builder.cursor=Vector3(-14,0,3)
+  tap(KEY_ENTER)
+  check(bench.stock.x==15)
+  for row in [[4,-17,4],[3,-20,4],[5,-14,4],[1,-11,4],[6,-15.5,4.5],[6,-12.5,4.5]]:
+   builder.cursor=Vector3(row[1],0,row[2])
+   tap(KEY_1+row[0]-1)
+   tap(KEY_ENTER)
+  check(bench.stock==Vector3i.ZERO and builder.units.size()==16)
+  if frame<0: return
+  var west=builder.units[13]
+  for i in 60: builder.tick(.1)
+  check(west.rounds==36)
+  tap(KEY_R)
+  for i in 80: builder.tick(.1)
+  check(west.rounds==36 and builder.units[12].blocked)
+  for i in 3: tap(KEY_R)
+  for i in 10: builder.tick(.1)
+  check(west.rounds>36)
+  if frame<0: return
+  print("KIT ORE AMMO SPLIT OUTAGE FULL EMPTY RECOVERY OK")
+  finish_check()
 
 

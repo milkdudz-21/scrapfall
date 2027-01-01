@@ -1,7 +1,7 @@
-# SCRAPFALL | Windows prototype 0.7.1
-[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.7.1). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
+# SCRAPFALL | Windows prototype 0.8.0
+[Download the Windows x64 build](https://github.com/milkdudz-21/scrapfall/releases/tag/v0.8.0). Extract the ZIP and run Scrapfall.exe. The unsigned standalone build uses Forward+ and needs a compatible graphics driver. No editor required. Engine notices are in Godot.txt and [third-party credits](https://godotengine.org/license/).
 
-Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and fight Crawlers and Scrappers. The engineer and desert use Blender models. Cell pickups are placeholders. The tracked machines are static scenery. Factory automation, permanent progress and boss battles remain design studies.
+Collect the five cyan cells and return to the landing ring. Each cell restores up to ten health. Keep moving and fight Crawlers and Scrappers. The engineer and desert use Blender models. Cell pickups are placeholders. The tracked machines are static scenery. Permanent progress and boss battles remain design studies.
 
 | Action | Keyboard and mouse | Controller (untested) |
 |---|---|---|
@@ -11,6 +11,38 @@ Collect the five cyan cells and return to the landing ring. Each cell restores u
 | Sprint / dash | Shift / Space | Left stick click / B |
 | Rotate / zoom | Q and E / wheel | Bumpers / D-pad up and down |
 | Pause / restart | Esc / R | Start / Y |
+
+## Industrial automation
+
+At spawn, press B, then L to deploy the free starter line once per run. Press B again to resume production. The kit includes two turrets. Dismantling kit parts gives no scrap.
+
+Press B and choose 3 generator, 4 drill, 5 ammunition factory or 6 conveyor. Snap the drill to a cyan ore seam. Place belts edge to edge, pointing away from the drill into the factory and away from the factory toward a turret. R turns the preview or a belt under the cursor. A final belt touching two turrets can feed both, prioritizing the lower reserve.
+
+P over a generator toggles the shared grid. A tier-one generator supplies 12 MW. Drills and factories each require 4 MW. Insufficient supply freezes production and belt cargo. Turrets keep firing from reserves. G over a turret spends one scrap for up to 12 rounds.
+
+A base drill produces one ore every two seconds. A factory turns one ore into six rounds every two seconds. U upgrades generator capacity, production speed or belt speed. At T1 belts move at 2 m/s. Turrets start at 30/60. The engineer retains unlimited shots. Ore seams are fixed and inexhaustible for this prototype. Removing a loaded tile destroys its cargo.
+
+Run `godot --path game --fixed-fps 60 --quit-after 280 -- --factory-test` to exercise the kit, a manually built line, power cuts, starvation, recovery and blocked output. Blender sources are in art/industry.py and the four corresponding .blend files.
+
+![Automation dashboard](screenshots/Automation.png)
+
+Dashboard guide to setup, production and troubleshooting.
+
+![GridPower](screenshots/GridPower.png)
+
+Starter line drawing 8 of 12 MW in build mode.
+
+![Production](screenshots/Production.png)
+
+Cyan ore moves into the factory. A yellow pack carries six rounds to the guns.
+
+![PowerCut](screenshots/PowerCut.png)
+
+Power off. Cargo waits in place until the generator restarts.
+
+![Backpressure](screenshots/Backpressure.png)
+
+Full turrets stop accepting packs. The factory holds its output until space opens.
 
 ## Outer basin and upgrades
 
@@ -66,7 +98,7 @@ Two turrets flank the engineer as a rotated wall snaps to the grid.
 
 ![Automatic fire](screenshots/TurretFire.png)
 
-Tier-one turrets have 80 HP and deal one damage every 0.65 seconds within 9 m. Walls block fire. Ammunition is temporarily unlimited.
+Tier-one turrets have 80 HP and deal one damage every 0.65 seconds within 9 m. Walls block fire. Automated belts or manual reloads replenish ammunition.
 
 ![Maintenance](screenshots/Maintain.png)
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Game 0.8.0 / Dashboard 0.15.0
+
+Added five ore seams, powered production, visible ore and ammunition, tiered machines, directional conveyor routing, manual reloading and finite turret reserves. At spawn, press B, then L to deploy the free starter line once per run. Press B again to resume production. The kit includes two turrets. Dismantling kit parts gives no scrap.
+
+
 ## Game 0.7.1 / Dashboard 0.14.0
 
 The Scrap Desert now spans 62 × 62 m. Four cells sit in the outer basin. Press B, hover a defense and press U to upgrade. Open Tab and craft the selected weapon or armor again to advance it. Tiers reset with each run. Damage produces smoke. At 35% HP or less, flames signal critical damage. Repair above that threshold to extinguish the fire. Full repairs stop smoke. Destruction throws debris without splash damage.
